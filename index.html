@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1020">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>राह-साथी</title>
+<style>
+:root{--bg:#0b1020;--card:#151c33;--ac:#5eead4;--tx:#f4f6ff;--mu:#9aa6c7;--wr:#fb7185}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none}
+#stage{position:fixed;inset:0}
+video{width:100%;height:100%;object-fit:cover;opacity:.85}
+.shade{position:absolute;inset:0;background:linear-gradient(#0b1020cc,#0000 25%,#0000 40%,#0b1020f2)}
+.top{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px 8px;z-index:3}
+#pill{flex:1;font-weight:600;padding:12px 16px;border-radius:99px;background:#ffffff1a;backdrop-filter:blur(8px)}
+.ib{width:48px;height:48px;border-radius:50%;border:0;background:#ffffff1f;color:var(--tx);font-size:22px;backdrop-filter:blur(8px)}
+#cap{position:fixed;left:14px;right:14px;bottom:150px;padding:18px 20px;border-radius:24px;background:#151c33e6;backdrop-filter:blur(10px);z-index:3;min-height:80px;pointer-events:none}
+#c1{font-size:26px;line-height:1.3;font-weight:600}#c2{margin-top:8px;font-size:20px;color:var(--ac)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px max(22px,env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:3}
+#mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--ac);color:#04221d;font-size:38px;box-shadow:0 0 0 8px #5eead433}
+#mic.rec{background:var(--wr);animation:p 1s infinite}
+@keyframes p{50%{box-shadow:0 0 0 18px #fb718522}}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:6;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 18px 50px;display:none}
+.sheet h2{margin:8px 0 12px}label{display:block;margin:16px 0 6px;color:var(--mu);font-size:14px}
+select,input{width:100%;padding:14px;border-radius:14px;border:1px solid #2a3558;background:var(--card);color:var(--tx);font-size:16px}
+.btn{width:100%;padding:14px;margin-top:12px;border-radius:14px;border:0;background:var(--ac);color:#04221d;font-weight:700;font-size:16px}
+.btn.g{background:#ffffff1f;color:var(--tx)}
+.note{color:var(--mu);font-size:14px;line-height:1.5;margin:8px 0}
+.h{padding:12px;border-radius:14px;background:var(--card);margin:10px 0;font-size:15px;line-height:1.4;white-space:pre-wrap}.h b{color:var(--ac);font-size:13px}
+#start{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px}
+#start h1{font-size:44px;margin:0}#start p{color:var(--mu);font-size:18px;margin:0}
+</style></head><body>
+<div id="stage"><video id="v" playsinline muted></video><div class="shade"></div></div>
+<div class="top"><div id="pill">⏸ तैयार</div>
+<button class="ib" id="inst" hidden aria-label="ऐप इंस्टॉल करें">⬇</button>
+<button class="ib" id="hb" aria-label="इतिहास">🕘</button>
+<button class="ib" id="sb" aria-label="सहायक के लिए सेटिंग">⚙</button></div>
+<div id="cap"><div id="c1">…</div><div id="c2"></div></div>
+<div class="bar"><button id="mic" aria-label="बात करें">🎤</button></div>
+<div id="start"><h1>राह-साथी</h1><p>स्क्रीन पर कहीं भी एक बार छुएँ</p></div>
+
+<div class="sheet" id="set"><h2>⚙ सहायक के लिए सेटिंग</h2>
+<div class="note">अंधे व्यक्ति को इसकी ज़रूरत नहीं। भाषा, अनुवाद, रुकना जैसी सब चीज़ें वह बोलकर बदल सकता है।</div>
+<label>अपनी Gemini API key (वैकल्पिक; PROXY लगा हो तो ज़रूरत नहीं)</label><input id="key" type="password" autocomplete="off">
+<label>रास्ता बताने की भाषा</label><select id="gl"></select>
+<label>जवाब की भाषा</label><select id="rl"><option value="auto">जिस भाषा में बोला, उसी में</option></select>
+<label>अनुवाद भी सुनाएँ</label><select id="tl"><option value="none">अनुवाद नहीं</option></select>
+<label>ऑफ़लाइन AI (एक बार डाउनलोड, फिर बिना इंटरनेट)</label>
+<button class="btn g" id="lb">ऑफ़लाइन AI डाउनलोड करें</button><div class="note" id="lt">लगभग 1 GB, सिर्फ़ Wi-Fi पर। नए फोन (WebGPU) चाहिए।</div>
+<div class="note" id="ih"></div>
+<button class="btn" data-close>बंद करें</button></div>
+<div class="sheet" id="his"><h2>🕘 इतिहास</h2><div id="hl"></div>
+<button class="btn g" id="hc">इतिहास मिटाएँ</button><button class="btn" data-close>बंद करें</button></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3"></script>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const $=id=>document.getElementById(id),v=$('v');
+const MODEL='gemini-2.0-flash'; // नाम बदल सकता है: ai.google.dev पर मौजूदा मुफ़्त मॉडल देखें
+const LANGS=[['हिन्दी','hi-IN'],['English','en-IN'],['ଓଡ଼ିଆ (Odia)','or-IN'],['বাংলা','bn-IN'],['தமிழ்','ta-IN'],['తెలుగు','te-IN'],['ಕನ್ನಡ','kn-IN'],['മലയാളം','ml-IN'],['मराठी','mr-IN'],['ગુજરાતી','gu-IN'],['ਪੰਜਾਬੀ','pa-IN'],['اردو','ur-IN'],['অসমীয়া','as-IN'],['नेपाली','ne-NP'],['संस्कृत','sa-IN'],['कोंकणी','kok-IN'],['मैथिली','mai-IN'],['ᱥᱟᱱᱛᱟᱲᱤ (Santali)','sat-IN'],['کٲشُر (Kashmiri)','ks-IN'],['سنڌي (Sindhi)','sd-IN'],['डोगरी','doi-IN'],['মৈতৈলোন্ (Manipuri)','mni-IN'],['बड़ो (Bodo)','brx-IN'],['Español','es-ES'],['Français','fr-FR'],['Deutsch','de-DE'],['العربية','ar-SA'],['中文','zh-CN'],['日本語','ja-JP'],['한국어','ko-KR'],['Русский','ru-RU'],['Português','pt-BR'],['Bahasa Indonesia','id-ID'],['Türkçe','tr-TR'],['Italiano','it-IT'],['ไทย','th-TH'],['Tiếng Việt','vi-VN'],['Kiswahili','sw-KE'],['සිංහල','si-LK']];
+const nameOf=c=>(LANGS.find(l=>l[1]===c)||[c])[0],okLang=c=>LANGS.some(l=>l[1]===c);
+const EN={p:{L:'left',F:'ahead',R:'right'},msg:'{p} {o}, about {f} feet, {n} steps.',goL:'Go left.',goR:'Go right.',stop:'Stop!',
+ on:'Rah-Saathi is on. I will keep telling you what is ahead. To talk to me, double tap the screen, then speak. You can ask what is around, change the language, ask for translation, or tell me to pause.',
+ off:'Paused',res:'Resumed',wait:'Getting ready, please wait',think:'One moment',nokey:'I need a helper to add the API key in settings',err:'I could not answer, please check the internet',none:'Nothing close around you',
+ listen:'Speak now, I am listening',nohear:'I did not hear anything',nomic:'Microphone permission is needed',hint:'To talk to me, double tap the screen, then speak.',more:'To ask more, double tap the screen.',
+ objs:{person:'person',chair:'chair','dining table':'table',couch:'sofa',bed:'bed',bench:'bench',car:'car',bicycle:'bicycle',motorcycle:'motorcycle',dog:'dog','potted plant':'plant',tv:'TV',refrigerator:'fridge',suitcase:'bag'}};
+const HI={p:{L:'बाएँ',F:'सामने',R:'दाएँ'},msg:'{p} {o}, लगभग {f} फुट, {n} कदम।',goL:'बाएँ से चलें।',goR:'दाएँ से चलें।',stop:'रुकिए!',
+ on:'राह-साथी चालू। मैं आगे की चीज़ें बताता रहूँगा। मुझसे बात करने के लिए स्क्रीन पर दो बार टैप करें, फिर बोलिए। आप पूछ सकते हैं आसपास क्या है, भाषा बदलने को कह सकते हैं, अनुवाद माँग सकते हैं, या मुझे रुकने को कह सकते हैं।',
+ off:'ठीक है, रुक गया',res:'ठीक है, फिर चालू',wait:'तैयार हो रहा है, प्रतीक्षा करें',think:'एक पल',nokey:'किसी सहायक से सेटिंग में API key डलवाइए',err:'जवाब नहीं मिला, इंटरनेट देखें',none:'आसपास कुछ नज़दीक नहीं है',
+ listen:'बोलिए, मैं सुन रहा हूँ',nohear:'कुछ सुनाई नहीं दिया',nomic:'माइक की अनुमति चाहिए',hint:'मुझसे बात करने के लिए स्क्रीन पर दो बार टैप करें, फिर बोलिए।',more:'और पूछना हो तो दो बार टैप करें।',
+ objs:{person:'आदमी',chair:'कुर्सी','dining table':'टेबल',couch:'सोफ़ा',bed:'बिस्तर',bench:'बेंच',car:'गाड़ी',bicycle:'साइकिल',motorcycle:'मोटरसाइकिल',dog:'कुत्ता','potted plant':'गमला',tv:'टीवी',refrigerator:'फ्रिज',suitcase:'बैग'}};
+const HT={person:1.7,chair:.9,'dining table':.75,couch:.85,bed:.6,bench:.8,car:1.5,bicycle:1,motorcycle:1.1,dog:.5,'potted plant':.6,tv:.5,refrigerator:1.7,suitcase:.6};
+const nl=navigator.language||'hi-IN',dflt=(LANGS.find(l=>l[1]===nl)||LANGS.find(l=>l[1].startsWith(nl.split('-')[0]))||LANGS[0])[1];
+let cfg=Object.assign({gl:dflt,rl:'auto',tl:'none',rate:1.1,k:1},JSON.parse(localStorage.cfg||'{}'));
+let pack=HI,started=false,running=false,model,busy=false,lastMsg='',lastAt=0,lastKey='',hits=0,scene=[],llm=null,listening=false,last={t:'',l:'hi-IN',tr:''},inter=Date.now(),nAns=0;
+const save=()=>localStorage.cfg=JSON.stringify(cfg);
+
+// key सहायक से लिंक में #key=... के ज़रिए भी डल सकती है
+if(location.hash.startsWith('#key=')){localStorage.gkey=decodeURIComponent(location.hash.slice(5));history.replaceState(null,'',location.pathname)}
+
+// ---------- भाषा / आवाज़ ----------
+for(const [n,c] of LANGS)for(const id of['gl','rl','tl'])$(id).add(new Option(n,c));
+const sync=()=>{for(const id of['gl','rl','tl'])$(id).value=cfg[id]};sync();
+for(const id of['gl','rl','tl'])$(id).onchange=async()=>{cfg[id]=$(id).value;save();if(id==='gl')await loadPack(cfg.gl)};
+$('key').value=localStorage.gkey||'';$('key').onchange=()=>localStorage.gkey=$('key').value.trim();
+const voiceFor=l=>{const a=speechSynthesis.getVoices(),b=l.split('-')[0].toLowerCase();return a.find(x=>x.lang.replace('_','-')===l)||a.find(x=>x.lang.toLowerCase().startsWith(b))};
+function speak(t,l,flush){if(flush)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l||cfg.gl;const vo=voiceFor(u.lang);if(vo)u.voice=vo;u.rate=cfg.rate;speechSynthesis.speak(u)}
+function show(a,b){$('c1').textContent=a;$('c2').textContent=b||''}
+function say(t,flush){show(t);speak(t,cfg.gl,flush)}
+function log(x){const l=JSON.parse(localStorage.log||'[]');l.push({t:new Date().toLocaleString(),x});localStorage.log=JSON.stringify(l.slice(-500))}
+let bc;function beep(f){try{bc=bc||new AudioContext();const o=bc.createOscillator(),g=bc.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(bc.destination);o.start();o.stop(bc.currentTime+.12)}catch(e){}}
+// PROXY: Cloudflare Worker का लिंक (worker/ फ़ोल्डर देखें)। असली keys वहीं छिपी रहती हैं, यहाँ नहीं।
+const PROXY=window.PROXY||'';
+const hasAI=()=>!!PROXY||!!localStorage.gkey;
+async function gem(parts){
+  if(PROXY){const r=await fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parts})});const j=await r.json();if(!j.text)throw 0;return j.text}
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent?key='+localStorage.gkey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
+  return (await r.json()).candidates[0].content.parts[0].text;
+}
+async function loadPack(code){ // दूसरी भाषा का पैक एक बार बनकर फोन में सेव होता है
+  const b=code.split('-')[0];
+  if(b==='hi'){pack=HI;return}if(b==='en'){pack=EN;return}
+  const k='pack5-'+code;
+  if(localStorage[k]){pack=Object.assign({},EN,JSON.parse(localStorage[k]));return}
+  pack=EN;
+  if(!hasAI()||!navigator.onLine)return;
+  try{const j=await gem([{text:'Translate all JSON values into '+nameOf(code)+'. Keep {p},{o},{f},{n} and all keys unchanged. Return only JSON.\n'+JSON.stringify(EN)}]);pack=Object.assign({},EN,JSON.parse(j));localStorage[k]=j}catch(e){}
+}
+
+// ---------- शुरू ----------
+async function init(){
+  started=true;$('start').style.display='none';
+  await loadPack(cfg.gl);say(pack.wait,true);
+  try{
+    v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480},audio:false});
+    await v.play();try{await navigator.wakeLock.request('screen')}catch(e){}
+    model=await cocoSsd.load({base:'lite_mobilenet_v2'});
+  }catch(e){speak(pack.err,cfg.gl,true);show('कैमरा शुरू नहीं हुआ। अनुमति और इंटरनेट देखें।');started=false;$('start').style.display='flex';return}
+  running=true;setState();say(pack.on,true);inter=Date.now();loop();
+  if(localStorage.llm)loadLLM();
+}
+function setState(){$('pill').textContent=running?'● चालू':'⏸ रुका'}
+
+// ---------- रास्ता पहचान ----------
+async function loop(){
+  if(running&&!busy&&!listening){busy=true;try{handle(await model.detect(v,6,.5))}catch(e){}busy=false}
+  requestAnimationFrame(loop);
+}
+const fmt=s=>pack.msg.replace('{p}',pack.p[['L','F','R'][s.z]]).replace('{o}',pack.objs[s.c]||s.c).replace('{f}',s.f).replace('{n}',s.n);
+const FOOT=3.281,STEP=2.3; // 1 मीटर = 3.281 फुट; 1 कदम ≈ 2.3 फुट (0.7 मी)
+let sm=[null,null,null],rawM=null;
+function handle(preds){
+  const W=v.videoWidth,H=v.videoHeight,fpx=W*.77, // ≈66° चौड़ाई वाला फोन कैमरा
+    near=[99,99,99],cl=[];let nr=null;
+  for(const p of preds){
+    const rh=HT[p.class]||1,[x,y,w,h]=p.bbox;
+    let m=rh*fpx/h;                          // मीटर में कच्चा अंदाज़ा
+    if(nr===null||m<nr)nr=m;
+    m*=cfg.k;                                // आवाज़ से कैलिब्रेशन
+    if(y<4||y+h>H-4)m=Math.min(m,1.5);       // चीज़ फ्रेम से कट रही है = शायद बहुत पास
+    m=Math.min(20,Math.max(.3,m));
+    const cx=(x+w/2)/W,z=cx<.33?0:cx>.66?2:1;
+    if(m<near[z]){near[z]=m;cl[z]=p.class}
+  }
+  rawM=nr;
+  for(let z=0;z<3;z++){ // हिलने के झटकों से बचने के लिए चिकना करना
+    if(near[z]<99){near[z]=(sm[z]&&sm[z].c===cl[z])?.6*sm[z].m+.4*near[z]:near[z];sm[z]={c:cl[z],m:near[z]}}else sm[z]=null;
+  }
+  scene=[0,1,2].filter(z=>near[z]<=6).map(z=>{const ft=near[z]*FOOT;return{z,c:cl[z],f:ft<15?Math.round(ft):Math.round(ft/5)*5,n:Math.max(1,Math.round(ft/STEP))}});
+  const z=near.indexOf(Math.min(...near));
+  if(near[z]>6){hits=0;return}
+  const key=z+cl[z];if(key===lastKey)hits++;else{lastKey=key;hits=1}
+  if(hits<2)return; // हिलने पर एक फ्रेम की गलत पहचान अनदेखी
+  let m=fmt(scene.find(e=>e.z===z));
+  if(z===1&&near[1]<2.5)m+=' '+(near[0]>=near[2]?pack.goL:pack.goR);
+  const urgent=near[1]<1.2,now=Date.now();
+  if(!urgent&&speechSynthesis.speaking)return; // देरी से बचने के लिए पुरानी बात पूरी होने दें
+  if(m!==lastMsg||now-lastAt>3000||urgent){
+    if(urgent){navigator.vibrate&&navigator.vibrate(200);log('⚠ '+m)}
+    const t=urgent?pack.stop+' '+m:m;show(t);speak(t,cfg.gl,urgent);lastMsg=m;lastAt=now;
+  }
+}
+// बीच-बीच में याद दिलाना कि कैसे बात करनी है
+setInterval(()=>{if(started&&running&&!listening&&!speechSynthesis.speaking&&!scene.length&&Date.now()-inter>90000){say(pack.hint,false);inter=Date.now()}},15000);
+
+// ---------- दो बार टैप -> बोलिए -> अपने आप सुनना बंद -> जवाब ----------
+let rec,chunks=[],mstream;
+async function listen(){
+  if(listening){listening=false;return} // सुनने के दौरान टैप = जल्दी खत्म
+  try{mstream=mstream||await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){say(pack.nomic,true);return}
+  speechSynthesis.cancel();listening=true;inter=Date.now();beep(880);navigator.vibrate&&navigator.vibrate(80);
+  $('mic').classList.add('rec');show(pack.listen);
+  chunks=[];rec=new MediaRecorder(mstream);rec.ondataavailable=e=>chunks.push(e.data);rec.start();
+  const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(mstream).connect(an);
+  const buf=new Uint8Array(an.fftSize),t0=Date.now();let spoke=false,lastV=t0;
+  const iv=setInterval(()=>{
+    an.getByteTimeDomainData(buf);let m=0;for(const x of buf)m=Math.max(m,Math.abs(x-128));
+    const n=Date.now();if(m>14){spoke=true;lastV=n}
+    if(!listening||(spoke&&n-lastV>1300)||(!spoke&&n-t0>6000)||n-t0>12000){
+      clearInterval(iv);ac.close();listening=false;$('mic').classList.remove('rec');beep(520);
+      rec.onstop=async()=>{if(!spoke){say(pack.nohear,true);return}speak(pack.think,cfg.gl,true);try{turn(await toWav(new Blob(chunks)))}catch(e){turn(null)}};
+      rec.stop();
+    }
+  },100);
+}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+async function toWav(blob){
+  const ctx=new(window.AudioContext||window.webkitAudioContext)(),buf=await ctx.decodeAudioData(await blob.arrayBuffer());ctx.close();
+  const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000),s=oc.createBufferSource();s.buffer=buf;s.connect(oc.destination);s.start();
+  const d=(await oc.startRendering()).getChannelData(0),o=new DataView(new ArrayBuffer(44+d.length*2)),w=(p,t)=>[...t].forEach((c,i)=>o.setUint8(p+i,c.charCodeAt(0)));
+  w(0,'RIFF');o.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,16000,true);o.setUint32(28,32000,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,'data');o.setUint32(40,d.length*2,true);
+  for(let i=0;i<d.length;i++)o.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return b64(new Uint8Array(o.buffer));
+}
+function frame(){const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*v.videoHeight/v.videoWidth);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7).split(',')[1]}
+function repeat(){if(last.t){speak(last.t,last.l,true);if(last.tr)speak(last.tr,cfg.tl)}else say(pack.hint,true)}
+
+async function turn(audio){
+  if(!navigator.onLine)return kw();
+  if(!hasAI()){say(pack.nokey,true);return}
+  const rl=cfg.rl==='auto'?'the language the person spoke':nameOf(cfg.rl),tr=cfg.tl==='none'?'':nameOf(cfg.tl);
+  const text='You are the voice assistant of a blind person walking with a phone camera. The audio is what he said. Decide the intent and reply. Reply ONLY JSON: {"q":"transcript","lang":"BCP-47 code of the language he spoke","intent":"ask|pause|resume|repeat|guide_language|reply_language|same_language|translate|translate_off|faster|slower|calibrate|help","param":"BCP-47 code for guide_language, reply_language and translate; for calibrate the real distance in feet as a plain number (convert meters to feet); else empty","answer":"..."'+(tr?',"translation":"the answer of an ask intent translated to '+tr+'"':'')+'}\n'
+   +'Intents: ask = any question about the surroundings, people, objects, the path, or anything else (use the image; for surroundings answer in 2-3 short sentences: what or who, which side, distance in feet and in steps (1 step is about 2.3 feet), safe direction; say clearly if unsure; if the audio is silent describe the surroundings). pause/resume = stop/start the automatic obstacle announcements. repeat = say the last answer again. guide_language = change the language of the automatic obstacle announcements. reply_language = language of his answers. same_language = answer in the language he speaks. translate = also speak a translation of every answer into param language. translate_off = stop translating. faster/slower = speech speed. calibrate = he tells the real distance to the nearest object so the app corrects its distance estimate. help = in 2-3 short sentences tell him what he can say.\n'
+   +'For every intent except ask and help, answer is one short confirmation sentence; for guide_language and reply_language write it in the new language, otherwise in '+rl+'. For ask and help write the answer in '+rl+'. Supported language codes: '+LANGS.map(l=>l[0]+'='+l[1]).join(', ')+'. On-device camera measurements (z: 0 left, 1 ahead, 2 right; f: feet; n: steps; c: object): '+JSON.stringify(scene)+'. Prefer these numbers for distances when they match the image. Current settings: announcements '+cfg.gl+', answers '+cfg.rl+', translation '+cfg.tl+'.';
+  const parts=[{text},{inline_data:{mime_type:'image/jpeg',data:frame()}}];if(audio)parts.push({inline_data:{mime_type:'audio/wav',data:audio}});
+  try{
+    const o=JSON.parse(await gem(parts)),I=o.intent||'ask',P=o.param;
+    let L=cfg.rl==='auto'?(o.lang||cfg.gl):cfg.rl;
+    if(I==='repeat')return repeat();
+    if(I==='pause'){running=false;setState()}
+    if(I==='resume'){running=true;setState()}
+    if(I==='guide_language'&&okLang(P)){cfg.gl=P;await loadPack(P);L=P}
+    if(I==='reply_language'&&okLang(P)){cfg.rl=P;L=P}
+    if(I==='same_language')cfg.rl='auto';
+    if(I==='translate'&&okLang(P))cfg.tl=P;
+    if(I==='translate_off')cfg.tl='none';
+    if(I==='faster')cfg.rate=Math.min(1.8,cfg.rate+.2);
+    if(I==='slower')cfg.rate=Math.max(.7,cfg.rate-.2);
+    if(I==='calibrate'){const ft=parseFloat(P);if(ft>0&&rawM)cfg.k=Math.min(2.5,Math.max(.4,(ft/FOOT)/rawM))}
+    save();sync();
+    const t=o.answer||pack.err,tt=I==='ask'&&tr?o.translation:'';
+    last={t,l:L,tr:tt};show(t,tt);speak(t,L,true);if(tt)speak(tt,cfg.tl);
+    if(I==='ask'&&nAns++<3)speak(pack.more,cfg.gl);
+    log('❓ '+(o.q||'')+'\n💬 '+t+(tt?'\n🌐 '+tt:''));
+  }catch(e){speak(pack.err,cfg.gl,true);show(pack.err)}
+}
+// बिना इंटरनेट: फोन की अपनी पहचान से आसान आदेश
+function kw(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){offline();return}
+  const r=new R();r.lang=cfg.gl;
+  r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase();
+    if(/pause|stop|रुक|बंद|ठहर/.test(t)){running=false;setState();say(pack.off,true)}
+    else if(/resume|start|चालू|शुरू/.test(t)){running=true;setState();say(pack.res,true)}
+    else if(/repeat|दोहर|फिर से/.test(t))repeat();
+    else offline()};
+  r.onerror=()=>offline();r.start();
+}
+async function offline(){
+  const L=cfg.rl==='auto'?cfg.gl:cfg.rl;
+  if(llm){
+    say(pack.think,true);
+    try{const o=await llm.chat.completions.create({messages:[{role:'system',content:'You guide a blind person. Reply in '+nameOf(L)+' in 2 short sentences, describing what is around using only this list (z: 0 left, 1 ahead, 2 right; f: feet away, n: steps away; c: object). If the list is empty say nothing is close.'},{role:'user',content:JSON.stringify(scene)}]});
+      const t=o.choices[0].message.content;last={t,l:L,tr:''};show(t);speak(t,L,true);log('📴 '+t);return}catch(e){}
+  }
+  if(!scene.length){say(pack.none,true);return}
+  say(scene.map(fmt).join(' '),true);
+}
+
+// ---------- ऑफ़लाइन LLM (WebLLM; पहली बार डाउनलोड, फिर कैश) ----------
+async function loadLLM(){
+  $('lt').textContent='डाउनलोड हो रहा है…';
+  try{
+    if(!navigator.gpu)throw 0;
+    const w=await import('https://esm.run/@mlc-ai/web-llm');
+    llm=await w.CreateMLCEngine('Qwen2.5-1.5B-Instruct-q4f16_1-MLC',{initProgressCallback:p=>$('lt').textContent=p.text});
+    localStorage.llm=1;$('lt').textContent='तैयार ✓';
+  }catch(e){$('lt').textContent='इस फोन पर नहीं चल पाया (WebGPU वाला नया फोन चाहिए)'}
+}
+$('lb').onclick=loadLLM;
+
+// ---------- इंस्टॉल ----------
+let dip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false});
+$('inst').onclick=async()=>{if(dip){dip.prompt();dip=null;$('inst').hidden=true}};
+addEventListener('appinstalled',()=>$('inst').hidden=true);
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone)$('ih').textContent='iPhone: Safari में Share बटन दबाकर "Add to Home Screen" चुनें।';
+else if(!matchMedia('(display-mode: standalone)').matches)$('ih').textContent='इंस्टॉल: ऊपर ⬇ बटन दबाएँ, या Chrome मेन्यू (⋮) में "Install app" चुनें।';
+
+// ---------- सहायक के बटन और इशारे ----------
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.querySelectorAll('.sheet').forEach(s=>s.style.display='none'));
+$('sb').onclick=()=>$('set').style.display='block';
+$('hb').onclick=()=>{const l=JSON.parse(localStorage.log||'[]').reverse(),h=$('hl');h.textContent='';
+  if(!l.length)h.textContent='अभी कुछ रिकॉर्ड नहीं है';
+  for(const e of l){const d=document.createElement('div');d.className='h';const b=document.createElement('b');b.textContent=e.t;d.append(b,document.createElement('br'),document.createTextNode(e.x));h.append(d)}
+  $('his').style.display='block'};
+$('hc').onclick=()=>{localStorage.log='[]';$('hl').textContent=''};
+$('mic').onclick=()=>{if(started)listen()};
+// दो बार टैप (कहीं भी) = बात करना। पहली बार कोई भी टच ऐप शुरू करता है।
+let lastTap=0;
+document.body.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button,.sheet,select,input'))return;
+  if(!started){init();return}
+  const n=Date.now();
+  if(listening){listening=false;lastTap=0;return}
+  if(n-lastTap<400){lastTap=0;listen()}else lastTap=n;
+});
+</script></body></html>
