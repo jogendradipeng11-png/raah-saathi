@@ -91,7 +91,7 @@ function say(t,flush){show(t);speak(t,cfg.gl,flush)}
 function log(x){const l=JSON.parse(localStorage.log||'[]');l.push({t:new Date().toLocaleString(),x});localStorage.log=JSON.stringify(l.slice(-500))}
 let bc;function beep(f){try{bc=bc||new AudioContext();const o=bc.createOscillator(),g=bc.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(bc.destination);o.start();o.stop(bc.currentTime+.12)}catch(e){}}
 // PROXY: Cloudflare Worker का लिंक (worker/ फ़ोल्डर देखें)। असली keys वहीं छिपी रहती हैं, यहाँ नहीं।
-const PROXY='';
+const PROXY='https://raa-saathi.jogendra-dipeng11.workers.dev/';
 const hasAI=()=>!!PROXY||!!localStorage.gkey;
 async function gem(parts){
   if(PROXY){const r=await fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parts})});const j=await r.json();if(!j.text)throw 0;return j.text}
