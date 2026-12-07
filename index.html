@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000">
+<title>राह-साथी</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:sans-serif;overflow:hidden;touch-action:manipulation;user-select:none}
+video{width:100%;height:100%;object-fit:cover}
+#msg{position:fixed;left:0;right:0;bottom:0;padding:20px;font-size:28px;background:#000a;text-align:center}
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;background:#000;text-align:center;padding:20px}
+#logbtn{position:fixed;top:8px;right:8px;opacity:.5;font-size:14px;z-index:5}
+#log{display:none;position:fixed;inset:0;background:#000;overflow:auto;padding:40px 12px;font-size:16px;z-index:4}
+</style></head><body>
+<video id="v" playsinline muted></video>
+<div id="msg"></div>
+<div id="start">शुरू करने के लिए स्क्रीन पर एक बार टैप करें</div>
+<button id="logbtn">इतिहास</button><div id="log"></div>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3"></script>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const $=id=>document.getElementById(id), v=$('v'), msgEl=$('msg');
+// Gemini ka free-tier model. Naam badal sakta hai: ai.google.dev par current free model dekh kar yahan likhein.
+const GEMINI_MODEL='gemini-2.0-flash';
+const INFO={person:['आदमी',1.7],chair:['कुर्सी',0.9],'dining table':['टेबल',0.75],couch:['सोफ़ा',0.85],bed:['बिस्तर',0.6],bench:['बेंच',0.8],car:['गाड़ी',1.5],bicycle:['साइकिल',1],motorcycle:['मोटरसाइकिल',1.1],dog:['कुत्ता',0.5],'potted plant':['गमला',0.6],tv:['टीवी',0.5],refrigerator:['फ्रिज',1.7],suitcase:['बैग',0.6]};
+let started=false,running=false,model,busy=false,lastMsg='',lastAt=0,lastKey='',hits=0;
+
+function speak(t,flush){if(flush)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=1.15;speechSynthesis.speak(u);msgEl.textContent=t}
+function log(x){const l=JSON.parse(localStorage.log||'[]');l.push({t:new Date().toLocaleString('hi-IN'),x});localStorage.log=JSON.stringify(l.slice(-500))}
+
+async function init(){
+  started=true;$('start').style.display='none';
+  speak('तैयार हो रहा है, कृपया प्रतीक्षा करें',true);
+  try{
+    v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480},audio:false});
+    await v.play();
+    try{await navigator.wakeLock.request('screen')}catch(e){}
+    model=await cocoSsd.load({base:'lite_mobilenet_v2'});
+  }catch(e){speak('कैमरा या मॉडल शुरू नहीं हुआ। अनुमति और इंटरनेट देखें।',true);started=false;return}
+  running=true;
+  speak('ऐप चालू। रोकने के लिए दो बार टैप करें। सवाल पूछने के लिए स्क्रीन को दबाकर रखें।',true);
+  loop();
+}
+
+async function loop(){
+  if(running&&!busy){busy=true;try{handle(await model.detect(v,6,0.5))}catch(e){}busy=false}
+  requestAnimationFrame(loop);
+}
+
+function handle(preds){
+  const W=v.videoWidth,H=v.videoHeight,f=H*0.85;
+  const near=[99,99,99],nm=[];
+  for(const p of preds){
+    const [hi,rh]=INFO[p.class]||[p.class,1];
+    const [x,y,w,h]=p.bbox;
+    const d=Math.min(20,Math.max(0.3,rh*f/h));
+    const cx=(x+w/2)/W,z=cx<.33?0:cx>.66?2:1;
+    if(d<near[z]){near[z]=d;nm[z]=hi}
+  }
+  const z=near.indexOf(Math.min(...near));
+  if(near[z]>6){hits=0;return}
+  const key=z+'-'+nm[z];
+  if(key===lastKey)hits++;else{lastKey=key;hits=1}
+  if(hits<2)return; // हिलने पर एक फ्रेम की गलत पहचान अनदेखी
+  const steps=Math.max(1,Math.round(near[z]/0.7));
+  let m=['बाएँ','सामने','दाएँ'][z]+' '+nm[z]+', '+steps+' कदम।';
+  if(z===1&&near[1]<2.5)m+=near[0]>=near[2]?' बाएँ से चलें।':' दाएँ से चलें।';
+  const urgent=near[1]<1.2,now=Date.now();
+  if(m!==lastMsg||now-lastAt>3000||urgent){
+    if(urgent){navigator.vibrate&&navigator.vibrate(200);log('चेतावनी: '+m)}
+    speak(urgent?'रुकिए! '+m:m,urgent);lastMsg=m;lastAt=now;
+  }
+}
+
+// ---- सवाल पूछना (आवाज़ से) ----
+function listen(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  speak('बोलिए',true);
+  if(!R){ask('');return}
+  const r=new R();r.lang='hi-IN';
+  r.onresult=e=>ask(e.results[0][0].transcript);
+  r.onerror=()=>ask('');
+  setTimeout(()=>r.start(),900);
+}
+async function ask(q){
+  let key=localStorage.gkey;
+  if(!key){key=prompt('Gemini API key डालें (aistudio.google.com से मुफ़्त)');if(!key){speak('API key नहीं है',true);return}localStorage.gkey=key}
+  speak('देख रहा हूँ',true);
+  const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*v.videoHeight/v.videoWidth);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const img=c.toDataURL('image/jpeg',.7).split(',')[1];
+  const text='तुम एक अंधे व्यक्ति के मार्गदर्शक हो। इस तस्वीर के आधार पर सरल हिंदी में, 2-3 छोटे वाक्यों में जवाब दो: कौन या क्या सामने है, कितनी दूरी पर, किस तरफ़, और सुरक्षित रास्ता कौन सा है। '+(q?'व्यक्ति का सवाल: '+q:'आसपास का हाल बताओ।')+' अगर पक्का न पता हो तो साफ़ कहो।';
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text},{inline_data:{mime_type:'image/jpeg',data:img}}]}]})});
+    const j=await r.json();const a=j.candidates[0].content.parts[0].text;
+    speak(a,true);log('सवाल: '+(q||'आसपास')+' | जवाब: '+a);
+  }catch(e){speak('जवाब नहीं मिला। इंटरनेट या key देखें।',true)}
+}
+
+// ---- टच: दो बार टैप = रोकना/चालू, दबाकर रखना = सवाल ----
+let lastTap=0,pressT=null;
+document.body.addEventListener('pointerdown',e=>{
+  if(e.target.closest('#log,#logbtn'))return;
+  if(!started){init();return}
+  pressT=setTimeout(()=>{pressT=null;lastTap=0;listen()},700);
+});
+document.body.addEventListener('pointerup',e=>{
+  if(!pressT)return;clearTimeout(pressT);pressT=null;
+  const n=Date.now();
+  if(n-lastTap<350){lastTap=0;running=!running;speak(running?'चालू':'बंद',true)}else lastTap=n;
+});
+$('logbtn').onclick=()=>{
+  const L=$('log');
+  if(L.style.display==='block'){L.style.display='none';return}
+  const l=JSON.parse(localStorage.log||'[]').reverse();
+  L.innerHTML=l.length?l.map(e=>'<p><b>'+e.t+'</b><br>'+e.x+'</p>').join(''):'अभी कुछ रिकॉर्ड नहीं है';
+  L.style.display='block';
+};
+</script></body></html>
