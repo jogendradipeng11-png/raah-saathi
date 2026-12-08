@@ -1,0 +1,388 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html>
+<head>
+  <title>Water Tank Control</title>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-database-compat.js"></script>
+  <style>
+    #tank {
+      width: 200px;
+      height: 300px;
+      border: 2px solid black;
+      position: relative;
+      overflow: hidden;
+      background: #f0f0f0;
+    }
+    #water {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: blue;
+      transition: height 1s ease;
+    }
+    #waves {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 20px;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.5), transparent);
+      animation: waves 2s linear infinite;
+    }
+    @keyframes waves {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    #status {
+      color: red;
+      font-weight: bold;
+    }
+    #capDelayInput {
+      width: 60px;
+      margin-left: 10px;
+    }
+    #confirmation {
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div id="auth">
+    <h1>Login / Sign Up</h1>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="signUp()">Sign Up</button>
+    <button onclick="login()">Login</button>
+  </div>
+  <div id="control" style="display:none;">
+    <h1>Your Water Tank Control</h1>
+    <p>Your User ID (for MCU config): <span id="uid"></span></p>
+    <div id="tank">
+      <div id="water" style="height: 0%;"></div>
+      <div id="waves"></div>
+    </div>
+    <p>Water Level: <span id="level">--</span>%</p>
+    <p>Tank Height (cm): <span id="tankHeight">100.0</span> 
+       <input id="newTankHeight" type="number" min="1" placeholder="cm" style="width: 60px;">
+       <button onclick="saveTankHeight()">Save</button>
+    </p>
+    <p>Low Threshold (%): <span id="lowThreshold">20.0</span> 
+       <input id="newLowThreshold" type="number" min="0" max="100" step="0.1" placeholder="%" style="width: 60px;">
+       <button onclick="saveLowThreshold()">Save</button>
+    </p>
+    <p>High Threshold (%): <span id="highThreshold">80.0</span> 
+       <input id="newHighThreshold" type="number" min="0" max="100" step="0.1" placeholder="%" style="width: 60px;">
+       <button onclick="saveHighThreshold()">Save</button>
+    </p>
+    <p>Mode: <span id="mode">Auto</span> <button onclick="toggleMode()">Toggle Mode</button></p>
+    <p>Pump: <span id="pump">Off</span> 
+       <button id="pumpOnBtn" onclick="pumpOn()">Pump ON</button> 
+       <button id="pumpOffBtn" onclick="pumpOff()">Pump OFF</button>
+    </p>
+    <p>Capacitor Run Time (s): <span id="capDelay">5</span> 
+       <input id="newCapDelay" type="number" min="1" placeholder="Seconds" style="width: 60px;">
+       <button onclick="saveCapDelay()">Save</button>
+    </p>
+    <p>Current Amp: <span id="currentAmp">0.0</span>A</p>
+    <p>Low Amp Threshold (dry run): <span id="lowAmp">0.5</span> 
+       <input id="newLowAmp" type="number" min="0" step="0.1" placeholder="Amps" style="width: 60px;">
+       <button onclick="saveLowAmp()">Save</button>
+    </p>
+    <p>High Amp Threshold (overload): <span id="highAmp">5.0</span> 
+       <input id="newHighAmp" type="number" min="0" step="0.1" placeholder="Amps" style="width: 60px;">
+       <button onclick="saveHighAmp()">Save</button>
+    </p>
+    <p id="safetyStatus" style="color: red;"></p>
+    <button id="resetSafetyBtn" onclick="resetSafety()" style="display:none;">Reset Safety Trip</button>
+    <p id="status"></p>
+    <p id="confirmation"></p>
+    <button onclick="resetMCUConfig()">Reset MCU Configuration</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "your_api_key",
+      authDomain: "watertankiot.firebaseapp.com",
+      databaseURL: "https://watertankiot-default-rtdb.firebaseio.com/",
+      projectId: "watertankiot",
+      storageBucket: "watertankiot.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "your_app_id"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        document.getElementById('auth').style.display = 'none';
+        document.getElementById('control').style.display = 'block';
+        document.getElementById('uid').innerText = user.uid;
+        listenToData(user.uid);
+      } else {
+        document.getElementById('auth').style.display = 'block';
+        document.getElementById('control').style.display = 'none';
+        document.getElementById('status').innerText = '';
+        document.getElementById('confirmation').innerText = '';
+        document.getElementById('safetyStatus').innerText = '';
+        document.getElementById('resetSafetyBtn').style.display = 'none';
+      }
+    });
+
+    function signUp() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      auth.createUserWithEmailAndPassword(email, password)
+        .then(() => console.log("Signed up"))
+        .catch((error) => alert("Sign-up failed: " + error.message));
+    }
+
+    function login() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => console.log("Logged in"))
+        .catch((error) => alert("Login failed: " + error.message));
+    }
+
+    function logout() {
+      auth.signOut();
+    }
+
+    function listenToData(uid) {
+      const baseRef = db.ref(`/tanks/${uid}/data`);
+      baseRef.child('waterLevel').on('value', (snap) => {
+        const level = snap.val() || 0;
+        document.getElementById('level').innerText = level.toFixed(1);
+        document.getElementById('water').style.height = `${level}%`;
+      });
+      baseRef.child('autoMode').on('value', (snap) => {
+        const mode = snap.val() ? 'Auto' : 'Manual';
+        document.getElementById('mode').innerText = mode;
+        updateButtonState(mode);
+      });
+      baseRef.child('pumpStatus').on('value', (snap) => {
+        const status = snap.val() ? 'On' : 'Off';
+        document.getElementById('pump').innerText = status;
+      });
+      baseRef.child('capacitorDelay').on('value', (snap) => {
+        document.getElementById('capDelay').innerText = snap.val() || 5;
+      });
+      baseRef.child('currentAmp').on('value', (snap) => {
+        document.getElementById('currentAmp').innerText = (snap.val() || 0.0).toFixed(2);
+      });
+      baseRef.child('lowAmpThreshold').on('value', (snap) => {
+        document.getElementById('lowAmp').innerText = (snap.val() || 0.5).toFixed(1);
+      });
+      baseRef.child('highAmpThreshold').on('value', (snap) => {
+        document.getElementById('highAmp').innerText = (snap.val() || 5.0).toFixed(1);
+      });
+      baseRef.child('safetyTrip').on('value', (snap) => {
+        const tripped = snap.val();
+        document.getElementById('safetyStatus').innerText = tripped ? 'Safety Trip Activated! Pump disabled.' : '';
+        document.getElementById('resetSafetyBtn').style.display = tripped ? 'inline' : 'none';
+      });
+      baseRef.child('tankHeight').on('value', (snap) => {
+        document.getElementById('tankHeight').innerText = (snap.val() || 100.0).toFixed(1);
+      });
+      baseRef.child('lowThreshold').on('value', (snap) => {
+        document.getElementById('lowThreshold').innerText = (snap.val() || 20.0).toFixed(1);
+      });
+      baseRef.child('highThreshold').on('value', (snap) => {
+        document.getElementById('highThreshold').innerText = (snap.val() || 80.0).toFixed(1);
+      });
+    }
+
+    function updateButtonState(mode) {
+      const pumpOnBtn = document.getElementById('pumpOnBtn');
+      const pumpOffBtn = document.getElementById('pumpOffBtn');
+      const status = document.getElementById('status');
+      if (mode === 'Auto') {
+        pumpOnBtn.disabled = true;
+        pumpOffBtn.disabled = true;
+        status.innerText = 'Manual controls disabled in Auto mode';
+      } else {
+        pumpOnBtn.disabled = false;
+        pumpOffBtn.disabled = false;
+        status.innerText = '';
+      }
+    }
+
+    function toggleMode() {
+      const uid = auth.currentUser.uid;
+      const currentMode = document.getElementById('mode').innerText === 'Auto';
+      db.ref(`/tanks/${uid}/data/autoMode`).set(!currentMode);
+      if (currentMode) {
+        db.ref(`/tanks/${uid}/data/pumpStatus`).set(false);
+      }
+    }
+
+    function pumpOn() {
+      if (document.getElementById('mode').innerText !== 'Manual') return;
+      const uid = auth.currentUser.uid;
+      db.ref(`/tanks/${uid}/data/pumpStatus`).set(true);
+    }
+
+    function pumpOff() {
+      if (document.getElementById('mode').innerText !== 'Manual') return;
+      const uid = auth.currentUser.uid;
+      db.ref(`/tanks/${uid}/data/pumpStatus`).set(false);
+    }
+
+    function saveCapDelay() {
+      const uid = auth.currentUser.uid;
+      const value = parseInt(document.getElementById('newCapDelay').value);
+      const confirmation = document.getElementById('confirmation');
+      if (value >= 1) {
+        db.ref(`/tanks/${uid}/data/capacitorDelay`).set(value)
+          .then(() => {
+            confirmation.innerText = `Capacitor run time set to ${value} seconds`;
+            setTimeout(() => confirmation.innerText = '', 3000);
+            document.getElementById('newCapDelay').value = '';
+          })
+          .catch((error) => alert('Failed to save: ' + error.message));
+      } else {
+        alert('Enter a value of at least 1 second.');
+      }
+    }
+
+    function saveLowAmp() {
+      const uid = auth.currentUser.uid;
+      const value = parseFloat(document.getElementById('newLowAmp').value);
+      const confirmation = document.getElementById('confirmation');
+      if (value >= 0) {
+        db.ref(`/tanks/${uid}/data/lowAmpThreshold`).set(value)
+          .then(() => {
+            confirmation.innerText = `Low Amp threshold set to ${value} A`;
+            setTimeout(() => confirmation.innerText = '', 3000);
+            document.getElementById('newLowAmp').value = '';
+          })
+          .catch((error) => alert('Failed to save: ' + error.message));
+      } else {
+        alert('Enter a value of at least 0 A.');
+      }
+    }
+
+    function saveHighAmp() {
+      const uid = auth.currentUser.uid;
+      const value = parseFloat(document.getElementById('newHighAmp').value);
+      const confirmation = document.getElementById('confirmation');
+      if (value >= 0) {
+        db.ref(`/tanks/${uid}/data/highAmpThreshold`).set(value)
+          .then(() => {
+            confirmation.innerText = `High Amp threshold set to ${value} A`;
+            setTimeout(() => confirmation.innerText = '', 3000);
+            document.getElementById('newHighAmp').value = '';
+          })
+          .catch((error) => alert('Failed to save: ' + error.message));
+      } else {
+        alert('Enter a value of at least 0 A.');
+      }
+    }
+
+    function resetSafety() {
+      const uid = auth.currentUser.uid;
+      db.ref(`/tanks/${uid}/data/safetyTrip`).set(false);
+    }
+
+    function saveTankHeight() {
+      const uid = auth.currentUser.uid;
+      const value = parseFloat(document.getElementById('newTankHeight').value);
+      const confirmation = document.getElementById('confirmation');
+      if (value >= 1) {
+        db.ref(`/tanks/${uid}/data/tankHeight`).set(value)
+          .then(() => {
+            confirmation.innerText = `Tank height set to ${value} cm`;
+            setTimeout(() => confirmation.innerText = '', 3000);
+            document.getElementById('newTankHeight').value = '';
+          })
+          .catch((error) => alert('Failed to save: ' + error.message));
+      } else {
+        alert('Enter a value of at least 1 cm.');
+      }
+    }
+
+    function saveLowThreshold() {
+      const uid = auth.currentUser.uid;
+      const value = parseFloat(document.getElementById('newLowThreshold').value);
+      const confirmation = document.getElementById('confirmation');
+      if (value >= 0 && value <= 100) {
+        db.ref(`/tanks/${uid}/data/lowThreshold`).set(value)
+          .then(() => {
+            confirmation.innerText = `Low threshold set to ${value}%`;
+            setTimeout(() => confirmation.innerText = '', 3000);
+            document.getElementById('newLowThreshold').value = '';
+          })
+          .catch((error) => alert('Failed to save: ' + error.message));
+      } else {
+        alert('Enter a value between 0 and 100%.');
+      }
+    }
+
+    function saveHighThreshold() {
+      const uid = auth.currentUser.uid;
+      const value = parseFloat(document.getElementById('newHighThreshold').value);
+      const confirmation = document.getElementById('confirmation');
+      if (value >= 0 && value <= 100) {
+        db.ref(`/tanks/${uid}/data/highThreshold`).set(value)
+          .then(() => {
+            confirmation.innerText = `High threshold set to ${value}%`;
+            setTimeout(() => confirmation.innerText = '', 3000);
+            document.getElementById('newHighThreshold').value = '';
+          })
+          .catch((error) => alert('Failed to save: ' + error.message));
+      } else {
+        alert('Enter a value between 0 and 100%.');
+      }
+    }
+
+    function resetMCUConfig() {
+      const uid = auth.currentUser.uid;
+      if (confirm('This will reset MCU WiFi and auth config. MCU will restart into setup mode. Proceed?')) {
+        db.ref(`/tanks/${uid}/data/resetMCU`).set(true);
+      }
+    }
+  </script>
+</body>
+</html>
