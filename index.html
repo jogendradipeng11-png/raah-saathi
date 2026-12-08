@@ -62,20 +62,21 @@ const MODEL='gemini-3.5-flash-lite'; // नाम बदल सकता है:
 const LANGS=[['हिन्दी','hi-IN'],['English','en-IN'],['ଓଡ଼ିଆ (Odia)','or-IN'],['বাংলা','bn-IN'],['தமிழ்','ta-IN'],['తెలుగు','te-IN'],['ಕನ್ನಡ','kn-IN'],['മലയാളം','ml-IN'],['मराठी','mr-IN'],['ગુજરાતી','gu-IN'],['ਪੰਜਾਬੀ','pa-IN'],['اردو','ur-IN'],['অসমীয়া','as-IN'],['नेपाली','ne-NP'],['संस्कृत','sa-IN'],['कोंकणी','kok-IN'],['मैथिली','mai-IN'],['ᱥᱟᱱᱛᱟᱲᱤ (Santali)','sat-IN'],['کٲشُر (Kashmiri)','ks-IN'],['سنڌي (Sindhi)','sd-IN'],['डोगरी','doi-IN'],['মৈতৈলোন্ (Manipuri)','mni-IN'],['बड़ो (Bodo)','brx-IN'],['Español','es-ES'],['Français','fr-FR'],['Deutsch','de-DE'],['العربية','ar-SA'],['中文','zh-CN'],['日本語','ja-JP'],['한국어','ko-KR'],['Русский','ru-RU'],['Português','pt-BR'],['Bahasa Indonesia','id-ID'],['Türkçe','tr-TR'],['Italiano','it-IT'],['ไทย','th-TH'],['Tiếng Việt','vi-VN'],['Kiswahili','sw-KE'],['සිංහල','si-LK']];
 const nameOf=c=>(LANGS.find(l=>l[1]===c)||[c])[0],okLang=c=>LANGS.some(l=>l[1]===c);
 const EN={p:{L:'left',F:'ahead',R:'right'},msg:'{p} {o}, about {f} feet, {n} steps.',goL:'Go left.',goR:'Go right.',stop:'Stop!',
- on:'Rah-Saathi is on. I will keep telling you what is ahead. To talk to me, double tap the screen, then speak. You can ask what is around, change the language, ask for translation, or tell me to pause.',
+ on:'Rah-Saathi is on. I will keep telling you what is ahead. Just speak to me any time. You can ask what is around, change the language, ask for translation, or tell me to pause. Say listen to the others and I will tell you, in your language, what people nearby say and what sounds I hear. Say go ahead to stop that and just keep guiding you.',
  off:'Paused',res:'Resumed',wait:'Getting ready, please wait',think:'One moment',nokey:'I need a helper to add the API key in settings',err:'I could not answer, please check the internet',none:'Nothing close around you',
- listen:'Speak now, I am listening',nohear:'I did not hear anything',nomic:'Microphone permission is needed',hint:'To talk to me, double tap the screen, then speak.',more:'To ask more, double tap the screen.',
+ listen:'Speak now, I am listening',nohear:'I did not hear anything',nomic:'Microphone permission is needed',hint:'Just speak to me any time.',more:'To ask more, just speak.',
  objs:{person:'person',chair:'chair','dining table':'table',couch:'sofa',bed:'bed',bench:'bench',car:'car',bicycle:'bicycle',motorcycle:'motorcycle',dog:'dog','potted plant':'plant',tv:'TV',refrigerator:'fridge',suitcase:'bag'}};
 const HI={p:{L:'बाएँ',F:'सामने',R:'दाएँ'},msg:'{p} {o}, लगभग {f} फुट, {n} कदम।',goL:'बाएँ से चलें।',goR:'दाएँ से चलें।',stop:'रुकिए!',
- on:'राह-साथी चालू। मैं आगे की चीज़ें बताता रहूँगा। मुझसे बात करने के लिए स्क्रीन पर दो बार टैप करें, फिर बोलिए। आप पूछ सकते हैं आसपास क्या है, भाषा बदलने को कह सकते हैं, अनुवाद माँग सकते हैं, या मुझे रुकने को कह सकते हैं।',
+ on:'राह-साथी चालू। मैं आगे की चीज़ें बताता रहूँगा। मुझसे बात करने के लिए बस बोलिए। आप पूछ सकते हैं आसपास क्या है, भाषा बदलने को कह सकते हैं, अनुवाद माँग सकते हैं, या मुझे रुकने को कह सकते हैं। दूसरों को सुनो कहेंगे तो मैं आसपास की बातें और आवाज़ें आपकी भाषा में बताऊँगा। आगे बढ़ो कहेंगे तो यह बंद करके सिर्फ़ रास्ता बताऊँगा।',
  off:'ठीक है, रुक गया',res:'ठीक है, फिर चालू',wait:'तैयार हो रहा है, प्रतीक्षा करें',think:'एक पल',nokey:'किसी सहायक से सेटिंग में API key डलवाइए',err:'जवाब नहीं मिला, इंटरनेट देखें',none:'आसपास कुछ नज़दीक नहीं है',
- listen:'बोलिए, मैं सुन रहा हूँ',nohear:'कुछ सुनाई नहीं दिया',nomic:'माइक की अनुमति चाहिए',hint:'मुझसे बात करने के लिए स्क्रीन पर दो बार टैप करें, फिर बोलिए।',more:'और पूछना हो तो दो बार टैप करें।',
+ listen:'बोलिए, मैं सुन रहा हूँ',nohear:'कुछ सुनाई नहीं दिया',nomic:'माइक की अनुमति चाहिए',hint:'मुझसे बात करने के लिए बस बोलिए।',more:'और पूछना हो तो बस बोलिए।',
  objs:{person:'आदमी',chair:'कुर्सी','dining table':'टेबल',couch:'सोफ़ा',bed:'बिस्तर',bench:'बेंच',car:'गाड़ी',bicycle:'साइकिल',motorcycle:'मोटरसाइकिल',dog:'कुत्ता','potted plant':'गमला',tv:'टीवी',refrigerator:'फ्रिज',suitcase:'बैग'}};
 const HT={person:1.7,chair:.9,'dining table':.75,couch:.85,bed:.6,bench:.8,car:1.5,bicycle:1,motorcycle:1.1,dog:.5,'potted plant':.6,tv:.5,refrigerator:1.7,suitcase:.6};
 const nl=navigator.language||'hi-IN',dflt=(LANGS.find(l=>l[1]===nl)||LANGS.find(l=>l[1].startsWith(nl.split('-')[0]))||LANGS[0])[1];
-let cfg=Object.assign({gl:dflt,rl:'auto',tl:'none',rate:1.1,k:1},JSON.parse(localStorage.cfg||'{}'));
+let cfg=Object.assign({gl:dflt,rl:'auto',tl:'none',rate:1.1,k:1,others:false,ul:''},JSON.parse(localStorage.cfg||'{}'));
 let pack=HI,started=false,running=false,model,busy=false,lastMsg='',lastAt=0,lastKey='',hits=0,scene=[],llm=null,listening=false,last={t:'',l:'hi-IN',tr:''},inter=Date.now(),nAns=0;
 const save=()=>localStorage.cfg=JSON.stringify(cfg);
+let ttsOK=false,lastTtsEnd=0,lastErr=0,forceNext=0,seg=null,ring=[],noise=.01,hot=0,actx,proc,mstream,pend=[],pumping=false;
 
 // key सहायक से लिंक में #key=... के ज़रिए भी डल सकती है
 if(location.hash.startsWith('#key=')){localStorage.gkey=decodeURIComponent(location.hash.slice(5));history.replaceState(null,'',location.pathname)}
@@ -86,7 +87,10 @@ const sync=()=>{for(const id of['gl','rl','tl'])$(id).value=cfg[id]};sync();
 for(const id of['gl','rl','tl'])$(id).onchange=async()=>{cfg[id]=$(id).value;save();if(id==='gl')await loadPack(cfg.gl)};
 $('key').value=localStorage.gkey||'';$('key').onchange=()=>localStorage.gkey=$('key').value.trim();
 const voiceFor=l=>{const a=speechSynthesis.getVoices(),b=l.split('-')[0].toLowerCase();return a.find(x=>x.lang.replace('_','-')===l)||a.find(x=>x.lang.toLowerCase().startsWith(b))};
-function speak(t,l,flush){if(flush)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l||cfg.gl;const vo=voiceFor(u.lang);if(vo)u.voice=vo;u.rate=cfg.rate;speechSynthesis.speak(u)}
+function speak(t,l,flush){if(flush)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l||cfg.gl;const vo=voiceFor(u.lang);if(vo)u.voice=vo;u.rate=cfg.rate;
+  u.onstart=()=>{ttsOK=true;$('start').style.display='none'};u.onend=()=>{lastTtsEnd=Date.now()};
+  u.onerror=e=>{lastTtsEnd=Date.now();if(e.error==='not-allowed'){ttsOK=false;$('start').style.display='flex'}};
+  speechSynthesis.speak(u)}
 function show(a,b){$('c1').textContent=a;$('c2').textContent=b||''}
 function say(t,flush){show(t);speak(t,cfg.gl,flush)}
 function log(x){const l=JSON.parse(localStorage.log||'[]');l.push({t:new Date().toLocaleString(),x});localStorage.log=JSON.stringify(l.slice(-500))}
@@ -102,7 +106,7 @@ async function gem(parts){
 async function loadPack(code){ // दूसरी भाषा का पैक एक बार बनकर फोन में सेव होता है
   const b=code.split('-')[0];
   if(b==='hi'){pack=HI;return}if(b==='en'){pack=EN;return}
-  const k='pack5-'+code;
+  const k='pack6-'+code;
   if(localStorage[k]){pack=Object.assign({},EN,JSON.parse(localStorage[k]));return}
   pack=EN;
   if(!hasAI()||!navigator.onLine)return;
@@ -111,7 +115,7 @@ async function loadPack(code){ // दूसरी भाषा का पैक 
 
 // ---------- शुरू ----------
 async function init(){
-  started=true;$('start').style.display='none';
+  started=true;
   await loadPack(cfg.gl);say(pack.wait,true);
   try{
     v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480},audio:false});
@@ -119,13 +123,14 @@ async function init(){
     model=await cocoSsd.load({base:'lite_mobilenet_v2'});
   }catch(e){speak(pack.err,cfg.gl,true);show('कैमरा/मॉडल शुरू नहीं हुआ ['+(e&&e.message||e)+']');started=false;$('start').style.display='flex';return}
   running=true;setState();say(pack.on,true);inter=Date.now();loop();
+  startMic().catch(e=>show('माइक शुरू नहीं हुआ ['+(e&&e.message||e)+']'));
   if(localStorage.llm)loadLLM();
 }
 function setState(){$('pill').textContent=running?'● चालू':'⏸ रुका'}
 
 // ---------- रास्ता पहचान ----------
 async function loop(){
-  if(running&&!busy&&!listening){busy=true;try{handle(await model.detect(v,6,.5))}catch(e){}busy=false}
+  if(running&&!busy){busy=true;try{handle(await model.detect(v,6,.5))}catch(e){}busy=false}
   requestAnimationFrame(loop);
 }
 const fmt=s=>pack.msg.replace('{p}',pack.p[['L','F','R'][s.z]]).replace('{o}',pack.objs[s.c]||s.c).replace('{f}',s.f).replace('{n}',s.n);
@@ -156,7 +161,7 @@ function handle(preds){
   let m=fmt(scene.find(e=>e.z===z));
   if(z===1&&near[1]<2.5)m+=' '+(near[0]>=near[2]?pack.goL:pack.goR);
   const urgent=near[1]<1.2,now=Date.now();
-  if(!urgent&&speechSynthesis.speaking)return; // देरी से बचने के लिए पुरानी बात पूरी होने दें
+  if(!urgent&&(speechSynthesis.speaking||listening))return; // देरी से बचने के लिए पुरानी बात पूरी होने दें
   if(m!==lastMsg||now-lastAt>3000||urgent){
     if(urgent){navigator.vibrate&&navigator.vibrate(200);log('⚠ '+m)}
     const t=urgent?pack.stop+' '+m:m;show(t);speak(t,cfg.gl,urgent);lastMsg=m;lastAt=now;
@@ -165,52 +170,86 @@ function handle(preds){
 // बीच-बीच में याद दिलाना कि कैसे बात करनी है
 setInterval(()=>{if(started&&running&&!listening&&!speechSynthesis.speaking&&!scene.length&&Date.now()-inter>90000){say(pack.hint,false);inter=Date.now()}},15000);
 
-// ---------- दो बार टैप -> बोलिए -> अपने आप सुनना बंद -> जवाब ----------
-let rec,chunks=[],mstream;
-async function listen(){
-  if(listening){listening=false;return} // सुनने के दौरान टैप = जल्दी खत्म
-  try{mstream=mstream||await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){say(pack.nomic,true);return}
-  speechSynthesis.cancel();listening=true;inter=Date.now();beep(880);navigator.vibrate&&navigator.vibrate(80);
-  $('mic').classList.add('rec');show(pack.listen);
-  chunks=[];rec=new MediaRecorder(mstream);rec.ondataavailable=e=>chunks.push(e.data);rec.start();
-  const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(mstream).connect(an);
-  const buf=new Uint8Array(an.fftSize),t0=Date.now();let spoke=false,lastV=t0;
-  const iv=setInterval(()=>{
-    an.getByteTimeDomainData(buf);let m=0;for(const x of buf)m=Math.max(m,Math.abs(x-128));
-    const n=Date.now();if(m>14){spoke=true;lastV=n}
-    if(!listening||(spoke&&n-lastV>1300)||(!spoke&&n-t0>6000)||n-t0>12000){
-      clearInterval(iv);ac.close();listening=false;$('mic').classList.remove('rec');beep(520);
-      rec.onstop=async()=>{if(!spoke){say(pack.nohear,true);return}speak(pack.think,cfg.gl,true);try{turn(await toWav(new Blob(chunks)))}catch(e){turn(null)}};
-      rec.stop();
+// ---------- हमेशा सुनना: बोलते ही सुनता है, टैप की ज़रूरत नहीं ----------
+function listen(){ // दो बार टैप / माइक बटन: बोलना रोककर तुरंत सुनो
+  speechSynthesis.cancel();forceNext=Date.now()+10000;inter=Date.now();beep(880);navigator.vibrate&&navigator.vibrate(80);show(pack.listen);
+}
+async function startMic(){
+  mstream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+  actx=new(window.AudioContext||window.webkitAudioContext)();
+  const src=actx.createMediaStreamSource(mstream);proc=actx.createScriptProcessor(2048,1,1);
+  const mute=actx.createGain();mute.gain.value=0;src.connect(proc);proc.connect(mute);mute.connect(actx.destination);
+  proc.onaudioprocess=onAudio;actx.resume().catch(()=>{});
+}
+function onAudio(e){
+  const d=new Float32Array(e.inputBuffer.getChannelData(0));let sum=0;for(let i=0;i<d.length;i++)sum+=d[i]*d[i];
+  const rms=Math.sqrt(sum/d.length),now=Date.now(),speaking=speechSynthesis.speaking||now-lastTtsEnd<500;
+  let thr=Math.max(.015,noise*2.5);
+  if(speaking)thr=Math.max(.1,thr*3); // ऐप के बोलते समय ऊँची सीमा: अपनी आवाज़ न पकड़े, पर आप टोक सकें
+  if(!seg){
+    if(rms<thr)noise=noise*.98+rms*.02;
+    ring.push(d);if(ring.length>8)ring.shift();
+    hot=rms>thr?hot+1:0;
+    if(hot>=2){ // बोलना शुरू
+      if(speechSynthesis.speaking)speechSynthesis.cancel(); // बीच में टोकना: ऐप तुरंत चुप
+      seg={a:ring.slice(),v:2,q:0};ring=[];hot=0;listening=true;$('mic').classList.add('rec');
     }
-  },100);
+  }else{
+    seg.a.push(d);
+    if(rms>thr){seg.v++;seg.q=0}else seg.q++;
+    if(seg.q>=21||seg.a.length>350)endSeg(); // ≈0.9 सेकंड चुप्पी या 15 सेकंड
+  }
+}
+function endSeg(){
+  const sg=seg;seg=null;listening=false;$('mic').classList.remove('rec');
+  if(!sg||sg.v<7)return; // क्लिक जैसी छोटी आवाज़ अनदेखी
+  const force=Date.now()<forceNext;forceNext=0;
+  submit(pcmToWav(sg.a,actx.sampleRate),force);
+}
+function submit(wav,force){pend.push({wav,force});if(pend.length>3)pend.shift();if(!pumping)pump()}
+async function pump(){
+  pumping=true;
+  while(pend.length){const x=pend.shift();try{await turn(x.wav,x.force)}catch(e){}await new Promise(r=>setTimeout(r,500))}
+  pumping=false;
 }
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
-async function toWav(blob){
-  const ctx=new(window.AudioContext||window.webkitAudioContext)(),buf=await ctx.decodeAudioData(await blob.arrayBuffer());ctx.close();
-  const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000),s=oc.createBufferSource();s.buffer=buf;s.connect(oc.destination);s.start();
-  const d=(await oc.startRendering()).getChannelData(0),o=new DataView(new ArrayBuffer(44+d.length*2)),w=(p,t)=>[...t].forEach((c,i)=>o.setUint8(p+i,c.charCodeAt(0)));
-  w(0,'RIFF');o.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,16000,true);o.setUint32(28,32000,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,'data');o.setUint32(40,d.length*2,true);
-  for(let i=0;i<d.length;i++)o.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
-  return b64(new Uint8Array(o.buffer));
+function pcmToWav(ch,sr){
+  let n=0;for(const c of ch)n+=c.length;
+  const all=new Float32Array(n);let o=0;for(const c of ch){all.set(c,o);o+=c.length}
+  const r=sr/16000,m=Math.floor(n/r),dv=new DataView(new ArrayBuffer(44+m*2)),w=(p,t)=>[...t].forEach((c,i)=>dv.setUint8(p+i,c.charCodeAt(0)));
+  w(0,'RIFF');dv.setUint32(4,36+m*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,m*2,true);
+  for(let i=0;i<m;i++){const a0=Math.floor(i*r),b0=Math.min(n,Math.floor((i+1)*r));let t=0;for(let j=a0;j<b0;j++)t+=all[j];dv.setInt16(44+i*2,Math.max(-1,Math.min(1,t/(b0-a0||1)))*32767,true)}
+  return b64(new Uint8Array(dv.buffer));
 }
 function frame(){const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*v.videoHeight/v.videoWidth);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7).split(',')[1]}
 function repeat(){if(last.t){speak(last.t,last.l,true);if(last.tr)speak(last.tr,cfg.tl)}else say(pack.hint,true)}
 
-async function turn(audio){
-  if(!navigator.onLine)return kw();
-  if(!hasAI()){say(pack.nokey,true);return}
-  const rl=cfg.rl==='auto'?'the language the person spoke':nameOf(cfg.rl),tr=cfg.tl==='none'?'':nameOf(cfg.tl);
-  const text='You are the voice assistant of a blind person walking with a phone camera. The audio is what he said. Decide the intent and reply. Reply ONLY JSON: {"q":"transcript","lang":"BCP-47 code of the language he spoke","intent":"ask|pause|resume|repeat|guide_language|reply_language|same_language|translate|translate_off|faster|slower|calibrate|help","param":"BCP-47 code for guide_language, reply_language and translate; for calibrate the real distance in feet as a plain number (convert meters to feet); else empty","answer":"..."'+(tr?',"translation":"the answer of an ask intent translated to '+tr+'"':'')+'}\n'
-   +'Intents: ask = any question about the surroundings, people, objects, the path, or anything else (use the image; for surroundings answer in 2-3 short sentences: what or who, which side, distance in feet and in steps (1 step is about 2.3 feet), safe direction; say clearly if unsure; if the audio is silent describe the surroundings). pause/resume = stop/start the automatic obstacle announcements. repeat = say the last answer again. guide_language = change the language of the automatic obstacle announcements. reply_language = language of his answers. same_language = answer in the language he speaks. translate = also speak a translation of every answer into param language. translate_off = stop translating. faster/slower = speech speed. calibrate = he tells the real distance to the nearest object so the app corrects its distance estimate. help = in 2-3 short sentences tell him what he can say.\n'
-   +'For every intent except ask and help, answer is one short confirmation sentence; for guide_language and reply_language write it in the new language, otherwise in '+rl+'. For ask and help write the answer in '+rl+'. Supported language codes: '+LANGS.map(l=>l[0]+'='+l[1]).join(', ')+'. On-device camera measurements (z: 0 left, 1 ahead, 2 right; f: feet; n: steps; c: object): '+JSON.stringify(scene)+'. Prefer these numbers for distances when they match the image. Current settings: announcements '+cfg.gl+', answers '+cfg.rl+', translation '+cfg.tl+'.';
+async function turn(audio,force){
+  if(!navigator.onLine){if(force)kw();return}
+  if(!hasAI()){if(force)say(pack.nokey,true);return}
+  if(force)speak(pack.think,cfg.gl,true);
+  const rl=cfg.rl==='auto'?'the language the person spoke':nameOf(cfg.rl),tr=cfg.tl==='none'?'':nameOf(cfg.tl),ul=nameOf(cfg.ul||cfg.gl);
+  const text='You are the always-listening voice assistant of a blind person walking with a phone camera. The audio is one sound segment from his microphone. First decide source: user = he is talking to you (a question or a command); other = other people talking nearby, not to you; sound = a non-speech sound nearby (horn, siren, animal, footsteps, door, machine); noise = nothing meaningful. '+(force?'This audio is surely from him, so source is user. ':'If speech might not be addressed to you, choose other. ')+'Reply ONLY JSON: {"source":"user|other|sound|noise","q":"transcript","lang":"BCP-47 code of the language spoken","intent":"ask|pause|resume|repeat|guide_language|reply_language|same_language|translate|translate_off|faster|slower|calibrate|go_ahead|listen_others|help","param":"BCP-47 code for guide_language, reply_language and translate; for calibrate the real distance in feet as a plain number (convert meters to feet); else empty","reply_lang":"BCP-47 code of the answer language","answer":"..."'+(tr?',"translation":"the answer of an ask intent translated to '+tr+'"':'')+'}\n'
+   +'If source is other: answer = what they said translated into '+ul+' (if they already speak '+ul+', repeat it briefly); reply_lang = the code of '+ul+'; intent = ask. If source is sound: answer = a very short description in '+ul+', for example a car horn; reply_lang = the code of '+ul+'; intent = ask. If source is noise leave answer empty.\n'
+   +'Intents (only when source is user): ask = any question about the surroundings, people, objects, the path, or anything else (use the image; for surroundings answer in 2-3 short sentences: what or who, which side, distance in feet and in steps (1 step is about 2.3 feet), safe direction; say clearly if unsure; if the audio is silent describe the surroundings). pause/resume = stop/start the automatic obstacle announcements. repeat = say the last answer again. guide_language = change the language of the automatic obstacle announcements. reply_language = language of his answers. same_language = answer in the language he speaks. translate = also speak a translation of every answer into param language. translate_off = stop translating. faster/slower = speech speed. calibrate = he tells the real distance to the nearest object so the app corrects its distance estimate. go_ahead = he says go ahead or carry on: resume the guidance and stop listening to other people and nearby sounds. listen_others = he asks you to listen to other people and nearby sounds and tell him immediately, translating speech into his language. help = in 2-3 short sentences tell him what he can say.\n'
+   +'For every intent except ask and help, answer is one short confirmation sentence; for guide_language and reply_language write it in the new language, otherwise in '+rl+'. For ask and help write the answer in '+rl+'. Supported language codes: '+LANGS.map(l=>l[0]+'='+l[1]).join(', ')+'. On-device camera measurements (z: 0 left, 1 ahead, 2 right; f: feet; n: steps; c: object): '+JSON.stringify(scene)+'. Prefer these numbers for distances when they match the image. Current settings: announcements '+cfg.gl+', answers '+cfg.rl+', translation '+cfg.tl+', listening to others '+(cfg.others?'on':'off')+'.';
   const parts=[{text},{inline_data:{mime_type:'image/jpeg',data:frame()}}];if(audio)parts.push({inline_data:{mime_type:'audio/wav',data:audio}});
   try{
-    const o=JSON.parse(await gem(parts)),I=o.intent||'ask',P=o.param;
+    const o=JSON.parse(await gem(parts)),src=o.source||'user';
+    if(src==='noise')return;
+    if(src!=='user'){ // आसपास की बातें / आवाज़ें: सिर्फ़ "दूसरों को सुनो" चालू हो तो
+      if(!cfg.others||!o.answer)return;
+      const tag=src==='sound'?'🔊 ':'🗣 ';
+      show(tag+o.answer);speak(o.answer,o.reply_lang||cfg.ul||cfg.gl,false);log(tag+(o.q||'')+' → '+o.answer);return;
+    }
+    if(o.lang){cfg.ul=o.lang;save()}
+    const I=o.intent||'ask',P=o.param;
     let L=cfg.rl==='auto'?(o.lang||cfg.gl):cfg.rl;
     if(I==='repeat')return repeat();
     if(I==='pause'){running=false;setState()}
     if(I==='resume'){running=true;setState()}
+    if(I==='go_ahead'){cfg.others=false;running=true;setState()}
+    if(I==='listen_others')cfg.others=true;
     if(I==='guide_language'&&okLang(P)){cfg.gl=P;await loadPack(P);L=P}
     if(I==='reply_language'&&okLang(P)){cfg.rl=P;L=P}
     if(I==='same_language')cfg.rl='auto';
@@ -224,7 +263,10 @@ async function turn(audio){
     last={t,l:L,tr:tt};show(t,tt);speak(t,L,true);if(tt)speak(tt,cfg.tl);
     if(I==='ask'&&nAns++<3)speak(pack.more,cfg.gl);
     log('❓ '+(o.q||'')+'\n💬 '+t+(tt?'\n🌐 '+tt:''));
-  }catch(e){speak(pack.err,cfg.gl,true);show(pack.err+' ['+(e&&e.message||e)+']')}
+  }catch(e){
+    const n=Date.now();
+    if(force||n-lastErr>60000){lastErr=n;speak(pack.err,cfg.gl,true);show(pack.err+' ['+(e&&e.message||e)+']')}
+  }
 }
 // बिना इंटरनेट: फोन की अपनी पहचान से आसान आदेश
 function kw(){
@@ -277,13 +319,16 @@ $('hb').onclick=()=>{const l=JSON.parse(localStorage.log||'[]').reverse(),h=$('h
   $('his').style.display='block'};
 $('hc').onclick=()=>{localStorage.log='[]';$('hl').textContent=''};
 $('mic').onclick=()=>{if(started)listen()};
-// दो बार टैप (कहीं भी) = बात करना। पहली बार कोई भी टच ऐप शुरू करता है।
+// पहली छुअन: फोन आवाज़ और माइक चलाने की अनुमति देता है। दो बार टैप = बोलना रोककर तुरंत सुनो।
 let lastTap=0;
 document.body.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button,.sheet,select,input'))return;
+  try{actx&&actx.state==='suspended'&&actx.resume()}catch(x){}
   if(!started){init();return}
+  if(!ttsOK){speechSynthesis.cancel();$('start').style.display='none';say(pack.on,true)}
+  if(e.target.closest('button,.sheet,select,input'))return;
+  if(seg){endSeg();return}
   const n=Date.now();
-  if(listening){listening=false;lastTap=0;return}
   if(n-lastTap<400){lastTap=0;listen()}else lastTap=n;
 });
+init(); // ऐप खुलते ही अपने आप चालू
 </script></body></html>
