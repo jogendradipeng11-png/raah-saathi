@@ -6,7 +6,7 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||/generativelanguage|huggingface|hf\.co|githubusercontent/.test(u.hostname))return;
   const same=u.origin===location.origin;
-  e.respondWith(caches.open('rs6').then(async c=>{
+  e.respondWith(caches.open('rs8').then(async c=>{
     const m=await c.match(e.request);
     if(!same&&m)return m;
     try{const r=await fetch(e.request);if(r.ok||r.type==='opaque')c.put(e.request,r.clone());return r}
