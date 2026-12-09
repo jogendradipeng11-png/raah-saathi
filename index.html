@@ -46,6 +46,7 @@ select,input,textarea{width:100%;padding:14px;border-radius:14px;border:1px soli
 <label>रास्ता बताने की भाषा</label><select id="gl"></select>
 <label>जवाब की भाषा</label><select id="rl"><option value="auto">जिस भाषा में बोला, उसी में</option></select>
 <label>अनुवाद भी सुनाएँ</label><select id="tl"><option value="none">अनुवाद नहीं</option></select>
+<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="acc" style="width:auto"> ज़्यादा सटीक पहचान मॉडल (थोड़ा धीमा; बदलने पर ऐप दोबारा खोलें)</label>
 <label>शरीर की चौड़ाई, फुट में (कैमरे पर दो लाइनों के बीच की दूरी)</label><input id="wd" type="number" step="0.25" min="1" max="4">
 <label>कैमरा फर्श से कितनी ऊँचाई पर है, फुट में (छाती के पास पकड़ने पर लगभग 4)</label><input id="ch" type="number" step="0.25" min="2" max="6">
 <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="ln" style="width:auto"> कैमरे पर रास्ते की दो लाइनें दिखाएँ</label>
@@ -72,18 +73,18 @@ const EN={p:{L:'left',F:'ahead',R:'right'},msg:'{p} {o}, about {f} feet, {n} ste
  on:'Rah-Saathi is on. I will keep telling you what is ahead. Just speak to me any time. You can ask what is around, change the language, ask for translation, or tell me to pause. Say listen to the others and I will tell you, in your language, what people nearby say and what sounds I hear. Say go ahead to stop that and just keep guiding you. Tell me where you want to go at home and I will guide you step by step. When a step has no step count, say done after you finish it.',
  off:'Paused',res:'Resumed',wait:'Getting ready, please wait',think:'One moment',nokey:'I need a helper to add the API key in settings',err:'I could not answer, please check the internet',none:'Nothing close around you',
  listen:'Speak now, I am listening',nohear:'I did not hear anything',nomic:'Microphone permission is needed',hint:'Just speak to me any time.',more:'To ask more, just speak.',
- objs:{person:'person',chair:'chair','dining table':'table',couch:'sofa',bed:'bed',bench:'bench',car:'car',bicycle:'bicycle',motorcycle:'motorcycle',dog:'dog','potted plant':'plant',tv:'TV',refrigerator:'fridge',suitcase:'bag'}};
+ objs:{person:'person',chair:'chair','dining table':'table',couch:'sofa',bed:'bed',bench:'bench',car:'car',bicycle:'bicycle',motorcycle:'motorcycle',dog:'dog','potted plant':'plant',tv:'TV',refrigerator:'fridge',suitcase:'bag',truck:'truck',bus:'bus',cat:'cat',cow:'cow',toilet:'toilet'}};
 const HI={p:{L:'बाएँ',F:'सामने',R:'दाएँ'},msg:'{p} {o}, लगभग {f} फुट, {n} कदम।',goL:'बाएँ से चलें।',goR:'दाएँ से चलें।',stop:'रुकिए!',narrow:'आगे जगह आपके लिए बहुत कम है। रुकिए।',shift:'{d} {n} फुट सरकिए, तब निकल पाएँगे।',pass:'आप निकल सकते हैं।',noroute:'यह रास्ता मेरे पास नहीं है। रास्तों की सूची पूछिए या नया रास्ता सिखाइए।',arrived:'आप {o} पहुँच गए।',fewleft:'लगभग {n} कदम बाकी।',
  on:'राह-साथी चालू। मैं आगे की चीज़ें बताता रहूँगा। मुझसे बात करने के लिए बस बोलिए। आप पूछ सकते हैं आसपास क्या है, भाषा बदलने को कह सकते हैं, अनुवाद माँग सकते हैं, या मुझे रुकने को कह सकते हैं। दूसरों को सुनो कहेंगे तो मैं आसपास की बातें और आवाज़ें आपकी भाषा में बताऊँगा। आगे बढ़ो कहेंगे तो यह बंद करके सिर्फ़ रास्ता बताऊँगा। घर में कहीं जाना हो तो बताइए, मैं कदम-कदम रास्ता बताऊँगा। जिस कदम में गिनती न हो, उसे पूरा करके हो गया बोलिए।',
  off:'ठीक है, रुक गया',res:'ठीक है, फिर चालू',wait:'तैयार हो रहा है, प्रतीक्षा करें',think:'एक पल',nokey:'किसी सहायक से सेटिंग में API key डलवाइए',err:'जवाब नहीं मिला, इंटरनेट देखें',none:'आसपास कुछ नज़दीक नहीं है',
  listen:'बोलिए, मैं सुन रहा हूँ',nohear:'कुछ सुनाई नहीं दिया',nomic:'माइक की अनुमति चाहिए',hint:'मुझसे बात करने के लिए बस बोलिए।',more:'और पूछना हो तो बस बोलिए।',
- objs:{person:'आदमी',chair:'कुर्सी','dining table':'टेबल',couch:'सोफ़ा',bed:'बिस्तर',bench:'बेंच',car:'गाड़ी',bicycle:'साइकिल',motorcycle:'मोटरसाइकिल',dog:'कुत्ता','potted plant':'गमला',tv:'टीवी',refrigerator:'फ्रिज',suitcase:'बैग'}};
-const HT={person:1.7,chair:.9,'dining table':.75,couch:.85,bed:.6,bench:.8,car:1.5,bicycle:1,motorcycle:1.1,dog:.5,'potted plant':.6,tv:.5,refrigerator:1.7,suitcase:.6};
+ objs:{person:'आदमी',chair:'कुर्सी','dining table':'टेबल',couch:'सोफ़ा',bed:'बिस्तर',bench:'बेंच',car:'गाड़ी',bicycle:'साइकिल',motorcycle:'मोटरसाइकिल',dog:'कुत्ता','potted plant':'गमला',tv:'टीवी',refrigerator:'फ्रिज',suitcase:'बैग',truck:'ट्रक',bus:'बस',cat:'बिल्ली',cow:'गाय',toilet:'शौचालय'}};
+const HT={person:1.7,chair:.9,'dining table':.75,couch:.85,bed:.6,bench:.8,car:1.5,bicycle:1,motorcycle:1.1,dog:.5,'potted plant':.6,tv:.5,refrigerator:1.7,suitcase:.6,truck:2.8,bus:3,cat:.3,cow:1.4,toilet:.4};
 const nl=navigator.language||'hi-IN',dflt=(LANGS.find(l=>l[1]===nl)||LANGS.find(l=>l[1].startsWith(nl.split('-')[0]))||LANGS[0])[1];
-let cfg=Object.assign({gl:dflt,rl:'auto',tl:'none',rate:1.1,k:1,others:false,ul:'',width:2,lines:true,camH:1.2},JSON.parse(localStorage.cfg||'{}'));
+let cfg=Object.assign({gl:dflt,rl:'auto',tl:'none',rate:1.1,k:1,others:false,ul:'',width:2,lines:true,camH:1.2,acc:false},JSON.parse(localStorage.cfg||'{}'));
 let pack=HI,started=false,running=false,model,busy=false,lastMsg='',lastAt=0,lastKey='',hits=0,scene=[],llm=null,listening=false,last={t:'',l:'hi-IN',tr:''},inter=Date.now(),nAns=0;
 const save=()=>localStorage.cfg=JSON.stringify(cfg);
-let ttsOK=false,lastTtsEnd=0,lastErr=0,forceNext=0,seg=null,ring=[],noise=.01,hot=0,actx,proc,mstream,pend=[],pumping=false,routes=JSON.parse(localStorage.routes||'{}'),route=null,stepCount=0,lastStepT=0,base0=9.8,motionAsked=false,pitch=.26,havePitch=false,corrText='';
+let ttsOK=false,lastTtsEnd=0,lastErr=0,forceNext=0,seg=null,ring=[],noise=.01,hot=0,actx,proc,mstream,pend=[],pumping=false,lastUrg=0,routes=JSON.parse(localStorage.routes||'{}'),route=null,stepCount=0,lastStepT=0,base0=9.8,motionAsked=false,pitch=.26,havePitch=false,corrText='';
 
 // key सहायक से लिंक में #key=... के ज़रिए भी डल सकती है
 if(location.hash.startsWith('#key=')){localStorage.gkey=decodeURIComponent(location.hash.slice(5));history.replaceState(null,'',location.pathname)}
@@ -113,7 +114,7 @@ async function gem(parts){
 async function loadPack(code){ // दूसरी भाषा का पैक एक बार बनकर फोन में सेव होता है
   const b=code.split('-')[0];
   if(b==='hi'){pack=HI;return}if(b==='en'){pack=EN;return}
-  const k='pack7-'+code;
+  const k='pack8-'+code;
   if(localStorage[k]){pack=Object.assign({},EN,JSON.parse(localStorage[k]));return}
   pack=EN;
   if(!hasAI()||!navigator.onLine)return;
@@ -127,7 +128,8 @@ async function init(){
   try{
     v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480},audio:false});
     await v.play();try{await navigator.wakeLock.request('screen')}catch(e){}
-    model=await cocoSsd.load({base:'lite_mobilenet_v2'});
+    model=await cocoSsd.load({base:cfg.acc?'mobilenet_v2':'lite_mobilenet_v2'});
+    try{const w0=document.createElement('canvas');w0.width=320;w0.height=240;await model.detect(w0)}catch(e){} // पहली बार की देरी हटाने के लिए गर्म करना
   }catch(e){speak(pack.err,cfg.gl,true);show('कैमरा/मॉडल शुरू नहीं हुआ ['+(e&&e.message||e)+']');started=false;$('start').style.display='flex';return}
   running=true;setState();say(pack.on,true);inter=Date.now();loop();
   startMic().catch(e=>show('माइक शुरू नहीं हुआ ['+(e&&e.message||e)+']'));
@@ -136,16 +138,28 @@ async function init(){
 function setState(){$('pill').textContent=running?'● चालू':'⏸ रुका'}
 
 // ---------- रास्ता पहचान ----------
+const dc=document.createElement('canvas');let fpsN=0;
 async function loop(){
-  if(running&&!busy){busy=true;try{handle(await model.detect(v,6,.5))}catch(e){}busy=false}
+  if(running&&!busy){
+    busy=true;
+    try{
+      const W=v.videoWidth,H=v.videoHeight,k=320/Math.max(W,H);dc.width=Math.round(W*k);dc.height=Math.round(H*k);
+      dc.getContext('2d').drawImage(v,0,0,dc.width,dc.height); // छोटी तस्वीर = कई गुना तेज़
+      const raw=await model.detect(dc,10,.35);
+      handle(raw.map(p=>({class:p.class,score:p.score,bbox:p.bbox.map(q=>q/k)})));
+      fpsN++;
+    }catch(e){}
+    busy=false;
+  }
   requestAnimationFrame(loop);
 }
 const fmt=s=>pack.msg.replace('{p}',pack.p[['L','F','R'][s.z]]).replace('{o}',pack.objs[s.c]||s.c).replace('{f}',s.f).replace('{n}',s.n);
 const FOOT=3.281,STEP=2.3; // 1 मीटर = 3.281 फुट; 1 कदम ≈ 2.3 फुट (0.7 मी)
 let sm=[null,null,null],rawM=null;
 function handle(preds){
+  preds=track(preds);
   const W=v.videoWidth,H=v.videoHeight,fpx=Math.max(W,H)*.77, // ≈66° चौड़ाई वाला फोन कैमरा
-    near=[99,99,99],cl=[],objs=[];let nr=null;
+    near=[99,99,99],cl=[],objs=[];let nr=null,sn=99,sa=99;
   for(const p of preds){
     const rh=HT[p.class]||1,[x,y,w,h]=p.bbox;
     let m=rh*fpx/h;                          // मीटर में कच्चा अंदाज़ा
@@ -154,6 +168,7 @@ function handle(preds){
     if(y<4||y+h>H-4)m=Math.min(m,1.5);       // चीज़ फ्रेम से कट रही है = शायद बहुत पास
     m=Math.min(20,Math.max(.3,m));
     const cx=(x+w/2)/W,z=cx<.33?0:cx>.66?2:1;
+    if(p.score>=.6&&p.hits>=3){if(m<sa)sa=m;if(z===1&&m<sn)sn=m} // सिर्फ़ पक्की पहचान "रुकिए" बुला सकती है
     const trunc=(y<4||y+h>H-4);let g1=null,g2=null;
     if(!trunc){g1=ground(x,y+h,W,H,fpx);g2=ground(x+w,y+h,W,H,fpx)} // चीज़ के फर्श छूने के दोनों कोने
     objs.push(g1&&g2&&g1.D>.2&&g1.D<12?{D:(g1.D+g2.D)/2,x1:Math.min(g1.X,g2.X),x2:Math.max(g1.X,g2.X)}:{D:m,x1:(x-W/2)/fpx*m,x2:(x+w-W/2)/fpx*m});
@@ -169,14 +184,14 @@ function handle(preds){
   const z=near.indexOf(Math.min(...near));
   if(near[z]>6){hits=0;return}
   const key=z+cl[z];if(key===lastKey)hits++;else{lastKey=key;hits=1}
-  if(hits<2)return; // हिलने पर एक फ्रेम की गलत पहचान अनदेखी
   let m=fmt(scene.find(e=>e.z===z));
   if(cr.blocked)m+=' '+(cr.narrow?pack.narrow:pack.shift.replace('{n}',Math.max(1,Math.round(Math.abs(cr.shift)*FOOT))).replace('{d}',cr.shift<0?pack.p.L:pack.p.R));
   else if(z===1&&near[1]<2.5)m+=' '+pack.pass;
-  const urgent=near[1]<1.2||(cr.narrow&&Math.min(...near)<1.5),now=Date.now();
+  const urgent=sn<1.2||(cr.narrow&&sa<1.5),now=Date.now();
+  if(urgent&&now-lastUrg<1200)return; // "रुकिए" हर फ्रेम पर दोहराकर खुद को न काटे
   if(!urgent&&(speechSynthesis.speaking||listening))return; // देरी से बचने के लिए पुरानी बात पूरी होने दें
   if(m!==lastMsg||now-lastAt>3000||urgent){
-    if(urgent){navigator.vibrate&&navigator.vibrate(200);log('⚠ '+m)}
+    if(urgent){lastUrg=now;navigator.vibrate&&navigator.vibrate(200);log('⚠ '+m)}
     const t=urgent?pack.stop+' '+m:m;show(t);speak(t,cfg.gl,urgent);lastMsg=m;lastAt=now;
   }
 }
@@ -431,5 +446,27 @@ $('rs').onclick=()=>{
   }
   routes=nr;saveRoutes();
 };
+// ---------- झूठी पहचान छानना: ट्रैकिंग + कक्षा के हिसाब से भरोसे की सीमा ----------
+const MINS={person:.5,chair:.5,'dining table':.55,couch:.6,bed:.65,bench:.6,car:.5,truck:.55,bus:.55,bicycle:.5,motorcycle:.55,dog:.5,cat:.5,cow:.55,'potted plant':.6,tv:.6,refrigerator:.65,suitcase:.6,toilet:.6};
+let trk=[];
+function iou(a,b){const x1=Math.max(a[0],b[0]),y1=Math.max(a[1],b[1]),x2=Math.min(a[0]+a[2],b[0]+b[2]),y2=Math.min(a[1]+a[3],b[1]+b[3]),i=Math.max(0,x2-x1)*Math.max(0,y2-y1);return i/(a[2]*a[3]+b[2]*b[3]-i||1)}
+function track(preds){
+  for(const t of trk)t.seen=false;
+  for(const p of preds){
+    if(!(p.class in MINS))continue;
+    let best=null,bi=.3;
+    for(const t of trk)if(t.c===p.class&&!t.seen){const i=iou(t.b,p.bbox);if(i>bi){bi=i;best=t}}
+    if(best){best.b=best.b.map((q,i)=>q*.5+p.bbox[i]*.5);best.s=best.s*.6+p.score*.4;best.hits++;best.miss=0;best.seen=true}
+    else trk.push({c:p.class,b:p.bbox.slice(),s:p.score,hits:1,miss:0,seen:true});
+  }
+  for(const t of trk)if(!t.seen){t.miss++;t.s*=.9}
+  trk=trk.filter(t=>t.miss<=3);
+  // पक्का तब माना जाए जब कई फ्रेम में दिखे और औसत भरोसा कक्षा की सीमा से ऊपर हो (बहुत पक्की चीज़ 2 फ्रेम में)
+  return trk.filter(t=>t.miss<=1&&t.hits>=(t.s>=.8?2:3)&&t.s>=MINS[t.c]).map(t=>({class:t.c,score:t.s,bbox:t.b,hits:t.hits}));
+}
+setInterval(()=>{ // सहायक के लिए: चित्र प्रति सेकंड
+  if(started&&running&&!seg)$('pill').textContent='● चालू · '+fpsN+' fps';fpsN=0;
+},1000);
+$('acc').checked=!!cfg.acc;$('acc').onchange=()=>{cfg.acc=$('acc').checked;save()};
 init(); // ऐप खुलते ही अपने आप चालू
 </script></body></html>
