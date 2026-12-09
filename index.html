@@ -69,22 +69,22 @@ const $=id=>document.getElementById(id),v=$('v');
 const MODEL='gemini-3.5-flash-lite'; // नाम बदल सकता है: ai.google.dev पर मौजूदा मुफ़्त मॉडल देखें
 const LANGS=[['हिन्दी','hi-IN'],['English','en-IN'],['ଓଡ଼ିଆ (Odia)','or-IN'],['বাংলা','bn-IN'],['தமிழ்','ta-IN'],['తెలుగు','te-IN'],['ಕನ್ನಡ','kn-IN'],['മലയാളം','ml-IN'],['मराठी','mr-IN'],['ગુજરાતી','gu-IN'],['ਪੰਜਾਬੀ','pa-IN'],['اردو','ur-IN'],['অসমীয়া','as-IN'],['नेपाली','ne-NP'],['संस्कृत','sa-IN'],['कोंकणी','kok-IN'],['मैथिली','mai-IN'],['ᱥᱟᱱᱛᱟᱲᱤ (Santali)','sat-IN'],['کٲشُر (Kashmiri)','ks-IN'],['سنڌي (Sindhi)','sd-IN'],['डोगरी','doi-IN'],['মৈতৈলোন্ (Manipuri)','mni-IN'],['बड़ो (Bodo)','brx-IN'],['Español','es-ES'],['Français','fr-FR'],['Deutsch','de-DE'],['العربية','ar-SA'],['中文','zh-CN'],['日本語','ja-JP'],['한국어','ko-KR'],['Русский','ru-RU'],['Português','pt-BR'],['Bahasa Indonesia','id-ID'],['Türkçe','tr-TR'],['Italiano','it-IT'],['ไทย','th-TH'],['Tiếng Việt','vi-VN'],['Kiswahili','sw-KE'],['සිංහල','si-LK']];
 const nameOf=c=>(LANGS.find(l=>l[1]===c)||[c])[0],okLang=c=>LANGS.some(l=>l[1]===c);
-const EN={p:{L:'left',F:'ahead',R:'right'},msg:'{p} {o}, about {f} feet, {n} steps.',goL:'Go left.',goR:'Go right.',stop:'Stop!',narrow:'Too narrow for you ahead. Stop.',shift:'Move {n} feet {d} to pass.',pass:'You can pass.',noroute:'I do not have that route. Ask me to list the routes, or teach me a new one.',arrived:'You have reached {o}.',fewleft:'About {n} steps left.',
- on:'Rah-Saathi is on. I will keep telling you what is ahead. Just speak to me any time. You can ask what is around, change the language, ask for translation, or tell me to pause. Say listen to the others and I will tell you, in your language, what people nearby say and what sounds I hear. Say go ahead to stop that and just keep guiding you. Tell me where you want to go at home and I will guide you step by step. When a step has no step count, say done after you finish it.',
+const EN={p:{L:'left',F:'ahead',R:'right'},msg:'{p} {o}, about {f} feet, {n} steps.',goL:'Go left.',goR:'Go right.',stop:'Stop!',narrow:'Too narrow for you ahead. Stop.',shift:'Move {n} feet {d} to pass.',pass:'You can pass.',noroute:'I do not have that route. Ask me to list the routes, or teach me a new one.',arrived:'You have reached {o}.',fewleft:'About {n} steps left.',reading:'Reading, hold the phone steady.',notext:'I could not find readable text. Move closer, hold steady, and add light.',
+ on:'Rah-Saathi is on. I will keep telling you what is ahead. Just speak to me any time. You can ask what is around, change the language, ask for translation, or tell me to pause. Say listen to the others and I will tell you, in your language, what people nearby say and what sounds I hear. Say go ahead to stop that and just keep guiding you. Tell me where you want to go at home and I will guide you step by step. When a step has no step count, say done after you finish it. Say read this to hear any text the camera sees, translated for you, or touch and hold the screen.',
  off:'Paused',res:'Resumed',wait:'Getting ready, please wait',think:'One moment',nokey:'I need a helper to add the API key in settings',err:'I could not answer, please check the internet',none:'Nothing close around you',
  listen:'Speak now, I am listening',nohear:'I did not hear anything',nomic:'Microphone permission is needed',hint:'Just speak to me any time.',more:'To ask more, just speak.',
  objs:{person:'person',chair:'chair','dining table':'table',couch:'sofa',bed:'bed',bench:'bench',car:'car',bicycle:'bicycle',motorcycle:'motorcycle',dog:'dog','potted plant':'plant',tv:'TV',refrigerator:'fridge',suitcase:'bag',truck:'truck',bus:'bus',cat:'cat',cow:'cow',toilet:'toilet'}};
-const HI={p:{L:'बाएँ',F:'सामने',R:'दाएँ'},msg:'{p} {o}, लगभग {f} फुट, {n} कदम।',goL:'बाएँ से चलें।',goR:'दाएँ से चलें।',stop:'रुकिए!',narrow:'आगे जगह आपके लिए बहुत कम है। रुकिए।',shift:'{d} {n} फुट सरकिए, तब निकल पाएँगे।',pass:'आप निकल सकते हैं।',noroute:'यह रास्ता मेरे पास नहीं है। रास्तों की सूची पूछिए या नया रास्ता सिखाइए।',arrived:'आप {o} पहुँच गए।',fewleft:'लगभग {n} कदम बाकी।',
- on:'राह-साथी चालू। मैं आगे की चीज़ें बताता रहूँगा। मुझसे बात करने के लिए बस बोलिए। आप पूछ सकते हैं आसपास क्या है, भाषा बदलने को कह सकते हैं, अनुवाद माँग सकते हैं, या मुझे रुकने को कह सकते हैं। दूसरों को सुनो कहेंगे तो मैं आसपास की बातें और आवाज़ें आपकी भाषा में बताऊँगा। आगे बढ़ो कहेंगे तो यह बंद करके सिर्फ़ रास्ता बताऊँगा। घर में कहीं जाना हो तो बताइए, मैं कदम-कदम रास्ता बताऊँगा। जिस कदम में गिनती न हो, उसे पूरा करके हो गया बोलिए।',
+const HI={p:{L:'बाएँ',F:'सामने',R:'दाएँ'},msg:'{p} {o}, लगभग {f} फुट, {n} कदम।',goL:'बाएँ से चलें।',goR:'दाएँ से चलें।',stop:'रुकिए!',narrow:'आगे जगह आपके लिए बहुत कम है। रुकिए।',shift:'{d} {n} फुट सरकिए, तब निकल पाएँगे।',pass:'आप निकल सकते हैं।',noroute:'यह रास्ता मेरे पास नहीं है। रास्तों की सूची पूछिए या नया रास्ता सिखाइए।',arrived:'आप {o} पहुँच गए।',fewleft:'लगभग {n} कदम बाकी।',reading:'पढ़ रहा हूँ, फोन स्थिर रखिए।',notext:'पढ़ने लायक लिखा नहीं मिला। पास लाइए, स्थिर रखिए और रोशनी बढ़ाइए।',
+ on:'राह-साथी चालू। मैं आगे की चीज़ें बताता रहूँगा। मुझसे बात करने के लिए बस बोलिए। आप पूछ सकते हैं आसपास क्या है, भाषा बदलने को कह सकते हैं, अनुवाद माँग सकते हैं, या मुझे रुकने को कह सकते हैं। दूसरों को सुनो कहेंगे तो मैं आसपास की बातें और आवाज़ें आपकी भाषा में बताऊँगा। आगे बढ़ो कहेंगे तो यह बंद करके सिर्फ़ रास्ता बताऊँगा। घर में कहीं जाना हो तो बताइए, मैं कदम-कदम रास्ता बताऊँगा। जिस कदम में गिनती न हो, उसे पूरा करके हो गया बोलिए। कैमरे के सामने लिखा पढ़वाना हो तो यह पढ़ो बोलिए, या स्क्रीन को दबाए रखिए।',
  off:'ठीक है, रुक गया',res:'ठीक है, फिर चालू',wait:'तैयार हो रहा है, प्रतीक्षा करें',think:'एक पल',nokey:'किसी सहायक से सेटिंग में API key डलवाइए',err:'जवाब नहीं मिला, इंटरनेट देखें',none:'आसपास कुछ नज़दीक नहीं है',
  listen:'बोलिए, मैं सुन रहा हूँ',nohear:'कुछ सुनाई नहीं दिया',nomic:'माइक की अनुमति चाहिए',hint:'मुझसे बात करने के लिए बस बोलिए।',more:'और पूछना हो तो बस बोलिए।',
  objs:{person:'आदमी',chair:'कुर्सी','dining table':'टेबल',couch:'सोफ़ा',bed:'बिस्तर',bench:'बेंच',car:'गाड़ी',bicycle:'साइकिल',motorcycle:'मोटरसाइकिल',dog:'कुत्ता','potted plant':'गमला',tv:'टीवी',refrigerator:'फ्रिज',suitcase:'बैग',truck:'ट्रक',bus:'बस',cat:'बिल्ली',cow:'गाय',toilet:'शौचालय'}};
 const HT={person:1.7,chair:.9,'dining table':.75,couch:.85,bed:.6,bench:.8,car:1.5,bicycle:1,motorcycle:1.1,dog:.5,'potted plant':.6,tv:.5,refrigerator:1.7,suitcase:.6,truck:2.8,bus:3,cat:.3,cow:1.4,toilet:.4};
 const nl=navigator.language||'hi-IN',dflt=(LANGS.find(l=>l[1]===nl)||LANGS.find(l=>l[1].startsWith(nl.split('-')[0]))||LANGS[0])[1];
-let cfg=Object.assign({gl:dflt,rl:'auto',tl:'none',rate:1.1,k:1,others:false,ul:'',width:2,lines:true,camH:1.2,acc:false},JSON.parse(localStorage.cfg||'{}'));
+let cfg=Object.assign({gl:dflt,rl:'auto',tl:'none',rate:1.1,k:1,others:false,ul:'',width:2,lines:true,camH:1.2,acc:false,ol:''},JSON.parse(localStorage.cfg||'{}'));
 let pack=HI,started=false,running=false,model,busy=false,lastMsg='',lastAt=0,lastKey='',hits=0,scene=[],llm=null,listening=false,last={t:'',l:'hi-IN',tr:''},inter=Date.now(),nAns=0;
 const save=()=>localStorage.cfg=JSON.stringify(cfg);
-let ttsOK=false,lastTtsEnd=0,lastErr=0,forceNext=0,seg=null,ring=[],noise=.01,hot=0,actx,proc,mstream,pend=[],pumping=false,lastUrg=0,routes=JSON.parse(localStorage.routes||'{}'),route=null,stepCount=0,lastStepT=0,base0=9.8,motionAsked=false,pitch=.26,havePitch=false,corrText='';
+let ttsOK=false,lastTtsEnd=0,lastErr=0,forceNext=0,seg=null,ring=[],noise=.01,hot=0,actx,proc,mstream,pend=[],pumping=false,lastUrg=0,pressT=null,routes=JSON.parse(localStorage.routes||'{}'),route=null,stepCount=0,lastStepT=0,base0=9.8,motionAsked=false,pitch=.26,havePitch=false,corrText='';
 
 // key सहायक से लिंक में #key=... के ज़रिए भी डल सकती है
 if(location.hash.startsWith('#key=')){localStorage.gkey=decodeURIComponent(location.hash.slice(5));history.replaceState(null,'',location.pathname)}
@@ -95,7 +95,7 @@ const sync=()=>{for(const id of['gl','rl','tl'])$(id).value=cfg[id]};sync();
 for(const id of['gl','rl','tl'])$(id).onchange=async()=>{cfg[id]=$(id).value;save();if(id==='gl')await loadPack(cfg.gl)};
 $('key').value=localStorage.gkey||'';$('key').onchange=()=>localStorage.gkey=$('key').value.trim();
 const voiceFor=l=>{const a=speechSynthesis.getVoices(),b=l.split('-')[0].toLowerCase();return a.find(x=>x.lang.replace('_','-')===l)||a.find(x=>x.lang.toLowerCase().startsWith(b))};
-function speak(t,l,flush){if(flush)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l||cfg.gl;const vo=voiceFor(u.lang);if(vo)u.voice=vo;u.rate=cfg.rate;
+function speak(t,l,flush,rate){if(flush)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l||cfg.gl;const vo=voiceFor(u.lang);if(vo)u.voice=vo;u.rate=rate||cfg.rate;
   u.onstart=()=>{ttsOK=true;$('start').style.display='none'};u.onend=()=>{lastTtsEnd=Date.now()};
   u.onerror=e=>{lastTtsEnd=Date.now();if(e.error==='not-allowed'){ttsOK=false;$('start').style.display='flex'}};
   speechSynthesis.speak(u)}
@@ -114,7 +114,7 @@ async function gem(parts){
 async function loadPack(code){ // दूसरी भाषा का पैक एक बार बनकर फोन में सेव होता है
   const b=code.split('-')[0];
   if(b==='hi'){pack=HI;return}if(b==='en'){pack=EN;return}
-  const k='pack8-'+code;
+  const k='pack9-'+code;
   if(localStorage[k]){pack=Object.assign({},EN,JSON.parse(localStorage[k]));return}
   pack=EN;
   if(!hasAI()||!navigator.onLine)return;
@@ -257,15 +257,16 @@ async function turn(audio,force){
   if(!hasAI()){if(force)say(pack.nokey,true);return}
   if(force)speak(pack.think,cfg.gl,true);
   const rl=cfg.rl==='auto'?'the language the person spoke':nameOf(cfg.rl),tr=cfg.tl==='none'?'':nameOf(cfg.tl),ul=nameOf(cfg.ul||cfg.gl);
-  const text='You are the always-listening voice assistant of a blind person walking with a phone camera. The audio is one sound segment from his microphone. First decide source: user = he is talking to you (a question or a command); other = other people talking nearby, not to you; sound = a non-speech sound nearby (horn, siren, animal, footsteps, door, machine); noise = nothing meaningful. '+(force?'This audio is surely from him, so source is user. ':'If speech might not be addressed to you, choose other. ')+'Reply ONLY JSON: {"source":"user|other|sound|noise","q":"transcript","lang":"BCP-47 code of the language spoken","intent":"ask|pause|resume|repeat|guide_language|reply_language|same_language|translate|translate_off|faster|slower|calibrate|go_ahead|listen_others|navigate|next_step|cancel_route|save_route|delete_route|list_routes|set_width|help","param":"BCP-47 code for guide_language, reply_language and translate; for calibrate the real distance in feet as a plain number (convert meters to feet); for navigate, delete_route and save_route the route name (for navigate choose exactly one of the saved route names by meaning, in any language); for set_width his body width in feet as a number (convert inches or cm); else empty","reply_lang":"BCP-47 code of the answer language","route_steps":"only for save_route: a list of objects {t: a short step in his language, n: how many steps to walk as a number, or 0}","answer":"..."'+(tr?',"translation":"the answer of an ask intent translated to '+tr+'"':'')+'}\n'
+  const text='You are the always-listening voice assistant of a blind person walking with a phone camera. The audio is one sound segment from his microphone. First decide source: user = he is talking to you (a question or a command); other = other people talking nearby, not to you; sound = a non-speech sound nearby (horn, siren, animal, footsteps, door, machine); noise = nothing meaningful. '+(force?'This audio is surely from him, so source is user. ':'If speech might not be addressed to you, choose other. ')+'Reply ONLY JSON: {"source":"user|other|sound|noise","q":"transcript","lang":"BCP-47 code of the language spoken","intent":"ask|pause|resume|repeat|guide_language|reply_language|same_language|translate|translate_off|faster|slower|calibrate|go_ahead|listen_others|navigate|next_step|cancel_route|save_route|delete_route|list_routes|set_width|read_text|speak_to|help","param":"BCP-47 code for guide_language, reply_language and translate; for calibrate the real distance in feet as a plain number (convert meters to feet); for navigate, delete_route and save_route the route name (for navigate choose exactly one of the saved route names by meaning, in any language); for set_width his body width in feet as a number (convert inches or cm); for read_text the target language code if he named one; for speak_to the language code of the other party; else empty","reply_lang":"BCP-47 code of the answer language","route_steps":"only for save_route: a list of objects {t: a short step in his language, n: how many steps to walk as a number, or 0}","say":"only for speak_to: his message translated into the language of the other party","answer":"..."'+(tr?',"translation":"the answer of an ask intent translated to '+tr+'"':'')+'}\n'
    +'If source is other: answer = what they said translated into '+ul+' (if they already speak '+ul+', repeat it briefly); reply_lang = the code of '+ul+'; intent = ask. If source is sound: answer = a very short description in '+ul+', for example a car horn; reply_lang = the code of '+ul+'; intent = ask. If source is noise leave answer empty.\n'
-   +'Intents (only when source is user): ask = any question about the surroundings, people, objects, the path, or anything else (use the image; for surroundings answer in 2-3 short sentences: what or who, which side, distance in feet and in steps (1 step is about 2.3 feet), safe direction; say clearly if unsure; if the audio is silent describe the surroundings). pause/resume = stop/start the automatic obstacle announcements. repeat = say the last answer again. guide_language = change the language of the automatic obstacle announcements. reply_language = language of his answers. same_language = answer in the language he speaks. translate = also speak a translation of every answer into param language. translate_off = stop translating. faster/slower = speech speed. calibrate = he tells the real distance to the nearest object so the app corrects its distance estimate. go_ahead = he says go ahead or carry on: resume the guidance and stop listening to other people and nearby sounds. listen_others = he asks you to listen to other people and nearby sounds and tell him immediately, translating speech into his language. navigate = he wants to go somewhere at home: param is the saved route name; if none matches, say so in answer. next_step = he says done, next or finished with the current route step. cancel_route = stop the route guidance. save_route = he teaches a route: param is the place name, route_steps its steps in order, answer confirms. delete_route = forget a route. list_routes = answer lists the saved route names. set_width = set the width of the path he needs, in feet. help = in 2-3 short sentences tell him what he can say.\n'
-   +'For every intent except ask and help, answer is one short confirmation sentence; for guide_language and reply_language write it in the new language, otherwise in '+rl+'. For ask and help write the answer in '+rl+'. Supported language codes: '+LANGS.map(l=>l[0]+'='+l[1]).join(', ')+'. On-device camera measurements (z: 0 left, 1 ahead, 2 right; f: feet; n: steps; c: object): '+JSON.stringify(scene)+'. Prefer these numbers for distances when they match the image. Path corridor check for his body width: '+corrText+'. Current settings: announcements '+cfg.gl+', answers '+cfg.rl+', translation '+cfg.tl+', listening to others '+(cfg.others?'on':'off')+'. Saved routes: '+(Object.keys(routes).join(', ')||'none')+'. Path width needed: '+cfg.width+' feet.';
+   +'Intents (only when source is user): ask = any question about the surroundings, people, objects, the path, or anything else (use the image; for surroundings answer in 2-3 short sentences: what or who, which side, distance in feet and in steps (1 step is about 2.3 feet), safe direction; say clearly if unsure; if the audio is silent describe the surroundings). pause/resume = stop/start the automatic obstacle announcements. repeat = say the last answer again. guide_language = change the language of the automatic obstacle announcements. reply_language = language of his answers. same_language = answer in the language he speaks. translate = also speak a translation of every answer into param language. translate_off = stop translating. faster/slower = speech speed. calibrate = he tells the real distance to the nearest object so the app corrects its distance estimate. go_ahead = he says go ahead or carry on: resume the guidance and stop listening to other people and nearby sounds. listen_others = he asks you to listen to other people and nearby sounds and tell him immediately, translating speech into his language. navigate = he wants to go somewhere at home: param is the saved route name; if none matches, say so in answer. next_step = he says done, next or finished with the current route step. cancel_route = stop the route guidance. save_route = he teaches a route: param is the place name, route_steps its steps in order, answer confirms. delete_route = forget a route. list_routes = answer lists the saved route names. set_width = set the width of the path he needs, in feet. read_text = he wants the text in front of the camera read out or translated (a sign, label, document, screen): param is the target language code if he named one. speak_to = he wants you to say something to another person in another language: param is that language code (if he did not name one use the language of the last person who spoke; if unknown, ask which language in answer), say is his message translated naturally and politely as if he were speaking, answer is a short confirmation in his language. help = in 2-3 short sentences tell him what he can say.\n'
+   +'For every intent except ask and help, answer is one short confirmation sentence; for guide_language and reply_language write it in the new language, otherwise in '+rl+'. For ask and help write the answer in '+rl+'. Supported language codes: '+LANGS.map(l=>l[0]+'='+l[1]).join(', ')+'. On-device camera measurements (z: 0 left, 1 ahead, 2 right; f: feet; n: steps; c: object): '+JSON.stringify(scene)+'. Prefer these numbers for distances when they match the image. Path corridor check for his body width: '+corrText+'. Current settings: announcements '+cfg.gl+', answers '+cfg.rl+', translation '+cfg.tl+', listening to others '+(cfg.others?'on':'off')+'. Language of the last other person who spoke: '+(cfg.ol||'unknown')+'. Saved routes: '+(Object.keys(routes).join(', ')||'none')+'. Path width needed: '+cfg.width+' feet.';
   const parts=[{text},{inline_data:{mime_type:'image/jpeg',data:frame()}}];if(audio)parts.push({inline_data:{mime_type:'audio/wav',data:audio}});
   try{
     const o=JSON.parse(await gem(parts)),src=o.source||'user';
     if(src==='noise')return;
-    if(src!=='user'){ // आसपास की बातें / आवाज़ें: सिर्फ़ "दूसरों को सुनो" चालू हो तो
+    if(src!=='user'){
+      if(src==='other'&&o.lang){cfg.ol=o.lang;save()} // आसपास की बातें / आवाज़ें: सिर्फ़ "दूसरों को सुनो" चालू हो तो
       if(!cfg.others||!o.answer)return;
       const tag=src==='sound'?'🔊 ':'🗣 ';
       show(tag+o.answer);speak(o.answer,o.reply_lang||cfg.ul||cfg.gl,false);log(tag+(o.q||'')+' → '+o.answer);return;
@@ -292,6 +293,16 @@ async function turn(audio,force){
     if(I==='cancel_route')route=null;
     if(I==='navigate'){if(P&&routes[P])startRoute(P);else say(pack.noroute,true);return}
     if(I==='next_step'){nextStep();return}
+    if(I==='read_text'){await readText(okLang(P)?P:'');return}
+    if(I==='speak_to'){ // दूसरे व्यक्ति से उसकी भाषा में बोलना
+      const TL=okLang(P)?P:(cfg.ol||'');
+      if(o.say&&TL){
+        show(o.say);speakLong(o.say,TL,true,1);
+        const pv=cfg.others;cfg.others=true;setTimeout(()=>{if(!pv){cfg.others=false;save()}},90000); // जवाब सुनकर अनुवाद करने के लिए 90 सेकंड सुनता है
+        log('📣 '+(o.q||'')+' → '+o.say);if(o.answer)speak(o.answer,L,false);
+      }else say(o.answer||pack.err,true);
+      return;
+    }
     save();sync();
     const t=o.answer||pack.err,tt=I==='ask'&&tr?o.translation:'';
     last={t,l:L,tr:tt};show(t,tt);speak(t,L,true);if(tt)speak(tt,cfg.tl);
@@ -362,6 +373,7 @@ document.body.addEventListener('pointerdown',e=>{
   if(!ttsOK){speechSynthesis.cancel();$('start').style.display='none';say(pack.on,true)}
   if(e.target.closest('button,.sheet,select,input'))return;
   if(seg){endSeg();return}
+  pressT=setTimeout(()=>{pressT=null;lastTap=0;readText('')},700); // स्क्रीन दबाए रखना = कैमरे का लिखा पढ़ो
   const n=Date.now();
   if(n-lastTap<400){lastTap=0;listen()}else lastTap=n;
 });
@@ -468,5 +480,46 @@ setInterval(()=>{ // सहायक के लिए: चित्र प्र
   if(started&&running&&!seg)$('pill').textContent='● चालू · '+fpsN+' fps';fpsN=0;
 },1000);
 $('acc').checked=!!cfg.acc;$('acc').onchange=()=>{cfg.acc=$('acc').checked;save()};
+// ---------- कैमरे से लिखा पढ़ना और अनुवाद ----------
+function grab(max,q){const w=v.videoWidth,h=v.videoHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q).split(',')[1]}
+async function hiFrame(){ // पढ़ने के लिए ऊँचे रिज़ॉल्यूशन की तस्वीर
+  const tr=v.srcObject&&v.srcObject.getVideoTracks&&v.srcObject.getVideoTracks()[0];
+  try{
+    if(window.ImageCapture&&tr){
+      const bm=await createImageBitmap(await new ImageCapture(tr).takePhoto()),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+      c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+      return c.toDataURL('image/jpeg',.85).split(',')[1];
+    }
+  }catch(e){}
+  try{ // दूसरा तरीका: कुछ पल के लिए कैमरा बड़ा करना
+    await tr.applyConstraints({width:{ideal:1920},height:{ideal:1080}});await new Promise(r=>setTimeout(r,350));
+    const f=grab(1600,.85);await tr.applyConstraints({width:{ideal:640},height:{ideal:480}});return f;
+  }catch(e){}
+  return grab(1600,.85);
+}
+function speakLong(t,l,flush,rate){ // लंबा लिखा छोटे टुकड़ों में, ताकि बीच में रुके नहीं
+  const parts=String(t).replace(/\s+/g,' ').match(/[^.!?।॥]+[.!?।॥]*\s*/g)||[String(t)],out=[];let buf='';
+  for(const p of parts){if(buf&&(buf+p).length>170){out.push(buf);buf=p}else buf+=p}
+  if(buf)out.push(buf);
+  const fin=[];for(let c of out){while(c.length>220){let k=c.lastIndexOf(' ',200);if(k<50)k=200;fin.push(c.slice(0,k));c=c.slice(k)}fin.push(c)}
+  fin.forEach((c,i)=>{if(c.trim())speak(c.trim(),l,i===0&&flush,rate)});
+}
+async function readText(P){
+  const T=okLang(P)?P:(cfg.rl==='auto'?(cfg.ul||cfg.gl):cfg.rl);
+  if(!navigator.onLine||!hasAI()){say(navigator.onLine?pack.nokey:pack.err,true);return}
+  speechSynthesis.cancel();beep(660);speak(pack.reading,cfg.gl,true);
+  try{
+    const img=await hiFrame();
+    const text='You are an OCR and translation engine for a blind person. Read every legible piece of text in this photo in natural reading order (signs, labels, documents, screens, clear handwriting). Ignore the background. Never invent text; write [unclear] for any word you cannot read. Reply ONLY JSON: {"found":true or false,"original":"the text exactly as written","src_lang":"BCP-47 code","translation":"the full text translated into '+nameOf(T)+' (copy it unchanged if it is already in that language)","note":"if some words were unclear or cut off, one short sentence in '+nameOf(T)+' saying so, else empty","advice":"if there is no readable text or the photo is blurry, one short sentence in '+nameOf(T)+' on how to hold the phone (closer, steadier, more light, tilt to avoid glare), else empty"}';
+    const j=JSON.parse(await gem([{text},{inline_data:{mime_type:'image/jpeg',data:img}}]));
+    if(!j.found||!j.translation){say(j.advice||pack.notext,true);return}
+    show(j.translation,String(j.original||'').slice(0,400));
+    last={t:j.translation,l:T,tr:''};
+    speakLong(j.translation,T,true);if(j.note)speak(j.note,T,false);
+    log('📖 '+(j.original||'')+'\n🌐 '+j.translation);
+  }catch(e){speak(pack.err,cfg.gl,true);show(pack.err+' ['+(e&&e.message||e)+']')}
+}
+const endPress=()=>{if(pressT){clearTimeout(pressT);pressT=null}};
+document.body.addEventListener('pointerup',endPress);document.body.addEventListener('pointercancel',endPress);
 init(); // ऐप खुलते ही अपने आप चालू
 </script></body></html>
